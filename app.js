@@ -34,7 +34,7 @@ const MOON='<svg class="e" viewBox="0 0 24 24" stroke-linecap="round" stroke-lin
  function ans(q){const w=norm(q).split(/\s+/).filter(x=>x.length>1);let best=null,bs=0;KB.forEach(e=>{const ks=norm(e.k).split(/\s+/);let s=0;w.forEach(x=>ks.forEach(k=>{if(k===x)s+=2;else if(x.length>3&&(k.includes(x)||x.includes(k))&&k.length>2)s+=1}));if(s>bs){bs=s;best=e}});
   return bs>=1?best.a:"مش متأكد إني فهمت سؤالك. جرّب تسأل عن: التحميل، التثبيت، السعر، الإنترنت، البيانات، المفاتيح. أو "+contact()+" وهنرد عليك."}
  function ask(q){q=q.trim();if(!q)return;add("u",q.replace(/</g,"&lt;"));setTimeout(()=>add("b",ans(q)),350)}
- add("b","أهلاً! أنا المساعد الآلي. اسألني أي حاجة عن البرنامج.");
+ add("b","أهلاً! أنا المساعد الذكي. اسألني أي حاجة عن البرنامج.");
  const qs=el("qs");["هل هو مجاني؟","إزاي أحمّله؟","إزاي أثبّته؟","مفاتيح الذكاء الاصطناعي","بياناتي في أمان؟"].forEach(t=>{const b=document.createElement("button");b.textContent=t;b.onclick=()=>ask(t);qs.appendChild(b)});
  el("botb").onclick=()=>el("botp").classList.toggle("open");
  el("bf").onsubmit=e=>{e.preventDefault();const i=el("bq");ask(i.value);i.value=""};
