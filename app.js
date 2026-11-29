@@ -1,5 +1,6 @@
 /* مفاتيح الإعداد: غيّر هذه القيم فقط */
-const SITE={repo:"selim306306/fehras",contact:"https://github.com/selim306306/fehras/issues/new",wa:""};
+const SITE={repo:"selim306306/fehras",contact:"https://github.com/selim306306/fehras/issues/new",wa:"",telegram:"",facebook:""};
+(function(){ const t=SITE.telegram,f=SITE.facebook; if(!t&&!f) return; const sec=document.getElementById("contact"); if(sec) sec.hidden=false; const n=document.getElementById("navc"); if(n) n.hidden=false; const a=document.getElementById("ctg"); if(a&&t){ a.href=t; a.hidden=false; } const b=document.getElementById("cfb"); if(b&&f){ b.href=f; b.hidden=false; } })();
 const MOON='<svg class="e" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14A8 8 0 0110 4a8 8 0 1010 10z"/></svg>',SUN='<svg class="e" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>';
 (function(){
  const r=document.documentElement,t=localStorage.getItem("th")||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");r.dataset.t=t;
@@ -28,7 +29,8 @@ const MOON='<svg class="e" viewBox="0 0 24 24" stroke-linecap="round" stroke-lin
  {k:"اهلا مرحبا السلام ازيك هاي",a:"أهلاً بيك! اسألني عن التحميل أو التثبيت أو مميزات البرنامج أو مفاتيح الذكاء الاصطناعي."}];
  const el=id=>document.getElementById(id),bm=el("bm");if(!bm)return;
  const add=(c,h)=>{const d=document.createElement("div");d.className="m "+c;d.innerHTML=h;bm.appendChild(d);bm.scrollTop=bm.scrollHeight};
- const contact=()=>SITE.wa?'<a target="_blank" rel="noopener" href="https://wa.me/'+SITE.wa+'">راسلنا على واتساب</a>':'<a target="_blank" rel="noopener" href="'+SITE.contact+'">اكتب لنا مشكلتك أو سؤالك</a>';
+ const SOC=()=>SITE.telegram||SITE.facebook||"";
+ const contact=()=>SOC()?'<a target="_blank" rel="noopener" href="'+SOC()+'">تواصل مع صاحب البرنامج</a>':SITE.wa?'<a target="_blank" rel="noopener" href="https://wa.me/'+SITE.wa+'">راسلنا على واتساب</a>':'<a target="_blank" rel="noopener" href="'+SITE.contact+'">اكتب لنا مشكلتك أو سؤالك</a>';
  function ans(q){const w=norm(q).split(/\s+/).filter(x=>x.length>1);let best=null,bs=0;KB.forEach(e=>{const ks=norm(e.k).split(/\s+/);let s=0;w.forEach(x=>ks.forEach(k=>{if(k===x)s+=2;else if(x.length>3&&(k.includes(x)||x.includes(k))&&k.length>2)s+=1}));if(s>bs){bs=s;best=e}});
   return bs>=1?best.a:"مش متأكد إني فهمت سؤالك. جرّب تسأل عن: التحميل، التثبيت، السعر، الإنترنت، البيانات، المفاتيح. أو "+contact()+" وهنرد عليك."}
  function ask(q){q=q.trim();if(!q)return;add("u",q.replace(/</g,"&lt;"));setTimeout(()=>add("b",ans(q)),350)}
@@ -36,5 +38,5 @@ const MOON='<svg class="e" viewBox="0 0 24 24" stroke-linecap="round" stroke-lin
  const qs=el("qs");["هل هو مجاني؟","إزاي أحمّله؟","إزاي أثبّته؟","مفاتيح الذكاء الاصطناعي","بياناتي في أمان؟"].forEach(t=>{const b=document.createElement("button");b.textContent=t;b.onclick=()=>ask(t);qs.appendChild(b)});
  el("botb").onclick=()=>el("botp").classList.toggle("open");
  el("bf").onsubmit=e=>{e.preventDefault();const i=el("bq");ask(i.value);i.value=""};
- el("bc").href=SITE.wa?"https://wa.me/"+SITE.wa:SITE.contact;
+ el("bc").href=SOC()?SOC():SITE.wa?"https://wa.me/"+SITE.wa:SITE.contact;
 })();
