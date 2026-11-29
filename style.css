@@ -136,4 +136,26 @@ footer{padding:26px 0}
 .brand .lg{width:40px;height:40px;flex:none;filter:drop-shadow(0 3px 6px rgba(15,63,74,.35))}
 .brand .bn{display:flex;flex-direction:column;line-height:1.15;font-size:20px;font-weight:900}
 .brand .bn small{font-size:11px;font-weight:600;opacity:.7;margin-top:2px}
-.hero h1{text-shadow:0 1px 0 #cfdbe8,0 2px 0 #b3c4d6,0 3px 0 #93a9c1,0 4px 0 #748ea9,0 5px 0 #5a7593,0 12px 18px rgba(0,0,0,.45)}
+.hero h1{text-shadow:0 2px 24px rgba(0,0,0,.25)}
+
+/*hero40*/
+.phones.one{height:auto;display:flex;justify-content:center;perspective:none}
+.phones.one .ph{position:relative;width:270px;aspect-ratio:auto;transform:none;border-radius:38px;padding:8px;background:#0b1424;box-shadow:0 30px 60px rgba(0,0,0,.4),0 0 0 2px #2b3c58}
+.phones.one .ph img{height:auto;object-fit:initial;border-radius:30px;display:block}
+.cmp{margin-top:28px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;overflow:hidden}
+.cmp h3{margin:0 0 10px}
+.cmp table{width:100%;border-collapse:collapse;font-size:15px}
+.cmp th,.cmp td{padding:10px 8px;border-top:1px solid var(--line);text-align:right;vertical-align:top}
+.cmp th{border-top:0;color:var(--teal)}
+.cmp td:first-child{font-weight:700;white-space:nowrap}
+@media(max-width:860px){
+.phones.one{height:auto;max-width:none;margin:26px auto 0}
+.phones.one .ph{width:236px}
+.cmp{padding:12px;margin-top:18px}
+.cmp table{font-size:13.5px}
+.cmp th,.cmp td{padding:8px 5px}
+.who .card{padding:14px 16px}
+.who .card h3{margin:0 0 4px;font-size:17px}
+.who .card p{margin:0;font-size:14.5px}
+.who h2{font-size:23px}
+}
