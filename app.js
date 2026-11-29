@@ -40,3 +40,5 @@ const MOON='<svg class="e" viewBox="0 0 24 24" stroke-linecap="round" stroke-lin
  el("bf").onsubmit=e=>{e.preventDefault();const i=el("bq");ask(i.value);i.value=""};
  el("bc").href=SOC()?SOC():SITE.wa?"https://wa.me/"+SITE.wa:SITE.contact;
 })();
+
+;(function(){document.addEventListener('click',function(e){var x=e.target.closest&&e.target.closest('#features .card, .steps.ins li');if(x&&!e.target.closest('a'))x.classList.toggle('open')})})();
