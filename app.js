@@ -1,6 +1,5 @@
 /* مفاتيح الإعداد: غيّر هذه القيم فقط */
-const SITE={repo:"selim306306/fehras",contact:"https://github.com/selim306306/fehras/issues/new",wa:"",telegram:"",facebook:""};
-(function(){ const t=SITE.telegram,f=SITE.facebook; if(!t&&!f) return; const sec=document.getElementById("contact"); if(sec) sec.hidden=false; const n=document.getElementById("navc"); if(n) n.hidden=false; const a=document.getElementById("ctg"); if(a&&t){ a.href=t; a.hidden=false; } const b=document.getElementById("cfb"); if(b&&f){ b.href=f; b.hidden=false; } })();
+const SITE={repo:"selim306306/fehras",contact:"https://github.com/selim306306/fehras/issues/new",wa:"",telegram:"https://t.me/fehras_library",facebook:""};
 const MOON='<svg class="e" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14A8 8 0 0110 4a8 8 0 1010 10z"/></svg>',SUN='<svg class="e" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>';
 (function(){
  const r=document.documentElement,t=localStorage.getItem("th")||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");r.dataset.t=t;
@@ -42,3 +41,15 @@ const MOON='<svg class="e" viewBox="0 0 24 24" stroke-linecap="round" stroke-lin
 })();
 
 ;(function(){document.addEventListener('click',function(e){var x=e.target.closest&&e.target.closest('#features .card, .steps.ins li');if(x&&!e.target.closest('a'))x.classList.toggle('open')})})();
+
+;(function(){var el=function(i){return document.getElementById(i)};if(!el("cfm"))return;
+var L=[["cwa",SITE.wa?"https://wa.me/"+SITE.wa:""],["ctg",SITE.telegram],["cfb2",SITE.facebook]];L.forEach(function(p){var e=el(p[0]);if(e&&p[1]){e.href=p[1];e.hidden=false}});
+function msg(){var t=el("cft").value,m=el("cfm").value.trim();var x="فهرس - "+t+"\n\n"+(m||"(اكتب رسالتك هنا)");if(el("cfd").checked)x+="\n\n---\nالجهاز: "+navigator.userAgent+"\nالصفحة: "+location.href;return x}
+function upd(){var t=el("cft").value,m=el("cfm").value.trim();el("cfg").href=SITE.contact+"?title="+encodeURIComponent("فهرس - "+t)+"&body="+encodeURIComponent(msg())}
+["cft","cfm","cfd"].forEach(function(i){el(i).addEventListener("input",upd);el(i).addEventListener("change",upd)});upd();
+function need(){if(!el("cfm").value.trim()){el("cfnote").textContent="اكتب رسالتك الأول.";el("cfm").focus();return false}return true}
+el("cfc").onclick=function(){if(!need())return;var x=msg();var done=function(){el("cfnote").textContent="تم النسخ. الصقها وابعتها لصاحب البرنامج."};if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(x).then(done,function(){fb(x,done)})}else fb(x,done)};
+function fb(x,done){var t=document.createElement("textarea");t.value=x;document.body.appendChild(t);t.select();try{document.execCommand("copy");done()}catch(e){el("cfnote").textContent="النسخ مش شغال، انسخ النص من الخانة يدويا."}t.remove()}
+el("cfs").onclick=function(){if(!need())return;var x=msg();if(navigator.share){navigator.share({text:x}).catch(function(){})}else{el("cfc").click()}};
+el("cfg").addEventListener("click",function(e){if(!need())e.preventDefault()});
+})();
