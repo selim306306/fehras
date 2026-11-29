@@ -221,5 +221,5 @@ footer{padding:22px 0}
 .pcn{margin-top:14px}.pcn .btn{display:inline-flex;margin:8px 6px 0 0;padding:10px 16px;font-size:15px}.pcn small{display:block;margin-top:8px;opacity:.85}.pcn .b2{background:#fff;color:#1f3a5f;border:1px solid #1f3a5f}
 
 .cred{display:none;white-space:nowrap;font-size:12.5px;line-height:1;color:var(--ink);padding:6px 11px;border:1px solid var(--line);border-radius:999px;background:color-mix(in srgb,var(--card) 70%,transparent);margin-inline-start:auto;opacity:.92}.cred b{font-weight:800}
-@media(max-width:860px){.brand{flex:none}.brand .bn small{white-space:nowrap}.cred{display:inline-block;font-size:11.5px;padding:5px 9px}.links{margin-inline-start:0}.links a.keep{display:none}nav.top .wrap{gap:8px}}
+@media(max-width:860px){.brand{flex:none}.brand .bn small{white-space:nowrap}.cred{display:inline-flex;flex-direction:column;align-items:center;gap:4px;font-size:11.5px;line-height:1.1;padding:6px 9px;border-radius:14px}.cred span+span{font-size:10px;opacity:.8}.links{margin-inline-start:0}.links a.keep{display:none}nav.top .wrap{gap:8px}}
 @media(max-width:340px){.brand .bn small{display:none}}
