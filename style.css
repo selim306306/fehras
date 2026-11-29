@@ -209,3 +209,11 @@ section.s{padding:38px 0}section.s.who{padding:14px 0 0}
 .faq details summary{padding:12px 14px;font-size:15.5px}
 footer{padding:22px 0}
 }
+
+/*gold42*/
+.brand .lg{filter:drop-shadow(0 3px 8px rgba(8,20,50,.35))}
+.hero{background:radial-gradient(1200px 600px at 80% -10%,rgba(214,160,54,.38) 0,transparent 60%),radial-gradient(900px 500px at 0% 20%,#2a5aa8 0,transparent 55%),linear-gradient(160deg,#071331,#0e2552 55%,#10336a)}
+.hero:before{background:#2a6fd0}
+.hero:after{background:#f5b942;opacity:.3}
+.hero h1{background:linear-gradient(180deg,#fff 5%,#ffeebd 45%,#f2b83d 100%);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 2px 3px rgba(4,12,30,.4)) drop-shadow(0 12px 18px rgba(4,12,30,.4)) drop-shadow(0 0 30px rgba(245,185,66,.4))}
+.bl1{background:#f5b942;opacity:.4}.bl3{background:#2a6fd0;opacity:.45}.bl2{background:#f5b942;opacity:.25}
