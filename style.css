@@ -159,3 +159,53 @@ footer{padding:26px 0}
 .who .card p{margin:0;font-size:14.5px}
 .who h2{font-size:23px}
 }
+
+/*acc40*/
+details.cmp{padding:0;margin-top:14px}
+details.cmp summary{cursor:pointer;list-style:none;padding:14px 18px;font-weight:700;font-size:17px;display:flex;justify-content:space-between;align-items:center}
+details.cmp summary::-webkit-details-marker{display:none}
+details.cmp summary::after{content:"+";font-size:22px;color:var(--teal)}
+details.cmp[open] summary::after{content:"\2212"}
+details.cmp table{margin:0 0 6px}
+details.cmp ul{margin:0;padding:0 34px 14px 18px;line-height:1.9;font-size:15px}
+.who{padding:14px 0 0!important}
+.gd{text-align:center;margin:16px 0 0}
+@media(max-width:860px){details.cmp summary{padding:12px 14px;font-size:16px}details.cmp table{margin:0 8px 6px;width:calc(100% - 16px)}details.cmp ul{font-size:14px;padding:0 30px 12px 14px}}
+
+/*hero41*/
+.hero h1{background:linear-gradient(180deg,#fff 5%,#dff7ff 42%,#6fe0cf 100%);-webkit-background-clip:text;background-clip:text;color:transparent!important;-webkit-text-fill-color:transparent;text-shadow:none!important;filter:drop-shadow(0 2px 3px rgba(4,20,40,.35)) drop-shadow(0 12px 18px rgba(4,20,40,.4)) drop-shadow(0 0 30px rgba(18,165,148,.5))}
+.stage{position:relative;width:100%;max-width:440px;height:540px;margin:0 auto}
+.blob{position:absolute;border-radius:50%;filter:blur(40px);z-index:0}
+.bl1{width:240px;height:240px;background:#12a594;opacity:.55;top:30px;right:20px}
+.bl2{width:200px;height:200px;background:#f5b942;opacity:.32;bottom:40px;left:20px}
+.bl3{width:160px;height:160px;background:#7c5cff;opacity:.35;top:0;left:30px}
+.ph3{position:absolute;z-index:2;left:50%;top:10px;width:250px;margin-left:-125px;animation:flt 7s ease-in-out infinite}
+.ph3 .ph{position:relative;width:100%;border-radius:36px;padding:7px;background:linear-gradient(145deg,#3a4d6e,#0b1424);box-shadow:0 40px 70px -10px rgba(0,0,0,.55),0 0 0 1.5px #4a6086,inset 0 0 0 1px #ffffff22;transform:rotateY(-8deg) rotateX(2deg)}
+.ph3 .ph img{width:100%;height:auto;display:block;border-radius:29px}
+.gc{position:absolute;z-index:3;width:150px;padding:10px 12px;border-radius:18px;background:linear-gradient(135deg,rgba(70,105,150,.82),rgba(24,52,92,.86));border:1px solid rgba(255,255,255,.4);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 14px 30px rgba(3,12,30,.35),inset 0 1px 0 rgba(255,255,255,.5);display:flex;flex-direction:column;gap:1px;animation:flt 6s ease-in-out infinite}
+.gc b{font-size:14.5px;line-height:1.4}.gc small{font-size:12px;opacity:.88;line-height:1.4}
+.gi{width:30px;height:30px;border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:4px;background:linear-gradient(135deg,#12a594,#1f6fd1)}
+.gi svg{width:17px;height:17px;fill:none;stroke:#fff;stroke-width:2}
+.g1{top:28px;right:-4px;animation-delay:-1s}.g2{top:230px;left:-6px;animation-delay:-3s}.g3{bottom:78px;right:-2px;animation-delay:-4.5s}.g2 .gi{background:linear-gradient(135deg,#f5842a,#e0457b)}.g3 .gi{background:linear-gradient(135deg,#7c3aed,#db2777)}
+.bk3{position:absolute;z-index:3;width:112px;left:4px;bottom:0;filter:drop-shadow(0 14px 14px rgba(0,0,0,.4));animation:flt 8s ease-in-out infinite;animation-delay:-2s}
+@keyframes flt{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+@media(prefers-reduced-motion:reduce){.ph3,.gc,.bk3{animation:none}}
+@media(max-width:860px){
+.stage{height:410px;max-width:340px;margin-top:18px}
+.ph3{width:178px;margin-left:-89px;top:4px}
+.ph3 .ph{border-radius:28px;padding:5px}.ph3 .ph img{border-radius:23px}
+.gc{width:116px;padding:7px 9px;border-radius:14px}.gc b{font-size:12.5px}.gc small{font-size:10.5px}
+.gi{width:24px;height:24px;border-radius:8px;margin-bottom:2px}.gi svg{width:14px;height:14px}
+.g1{top:14px;right:0}.g2{top:170px;left:0}.g3{bottom:56px;right:0}
+.bk3{width:78px;left:6px;bottom:0}
+.bl1{width:170px;height:170px}.bl2{width:140px;height:140px}.bl3{width:120px;height:120px}
+.hero h1{font-size:32px}
+}
+
+/*len41*/
+@media(max-width:860px){
+.hero .chips,#about{display:none}
+section.s{padding:38px 0}section.s.who{padding:14px 0 0}
+.faq details summary{padding:12px 14px;font-size:15.5px}
+footer{padding:22px 0}
+}
