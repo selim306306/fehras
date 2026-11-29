@@ -90,11 +90,20 @@ table.er{width:100%;border-collapse:collapse;margin-top:14px}.er td,.er th{borde
 .hero{padding:88px 0 30px}
 .hero h1{font-size:29px;line-height:1.4;margin:12px 0 10px}
 .hero p.lead{font-size:15.5px;line-height:1.8}
+.hero .wrap{padding-inline:20px;width:auto;margin-inline:0;box-sizing:border-box}
+.hg{grid-template-columns:minmax(0,1fr)}
+.hg>div{min-width:0}
+.hero .cta{flex-wrap:nowrap}
+.hero h1,.hero p.lead{text-wrap:balance}
+.hero p.lead{padding-inline:2px}
+.chips{gap:7px}
+.chips span{font-size:13.5px;padding:6px 11px}
+.hero .cta .btn{flex:1 1 0;justify-content:center;min-width:0;padding:12px 8px;font-size:15px}
 .hero .stats,.pc,.wn,.credit,.hero .badge{display:none}
 .hero .cta{margin-top:14px;flex-wrap:nowrap;gap:10px}
 .hero .cta .btn{padding:12px 16px;font-size:16px;white-space:nowrap}
-.phones{height:290px;margin-top:22px}
-.ph{width:128px;border-radius:24px;padding:6px}
+.phones{height:300px;margin:22px auto 0;width:100%;max-width:340px}
+.ph{width:134px;border-radius:24px;padding:6px}
 .ph img{border-radius:18px}
 .p2{transform:translateX(-76px) rotate(-8deg) scale(.88)}
 .p3{transform:translateX(76px) rotate(8deg) scale(.88)}
@@ -122,3 +131,9 @@ table.er{width:100%;border-collapse:collapse;margin-top:14px}.er td,.er th{borde
 .faq summary{padding:12px 14px}
 footer{padding:26px 0}
 }
+
+/*brand40*/
+.brand .lg{width:40px;height:40px;flex:none;filter:drop-shadow(0 3px 6px rgba(15,63,74,.35))}
+.brand .bn{display:flex;flex-direction:column;line-height:1.15;font-size:20px;font-weight:900}
+.brand .bn small{font-size:11px;font-weight:600;opacity:.7;margin-top:2px}
+.hero h1{text-shadow:0 1px 0 #cfdbe8,0 2px 0 #b3c4d6,0 3px 0 #93a9c1,0 4px 0 #748ea9,0 5px 0 #5a7593,0 12px 18px rgba(0,0,0,.45)}
