@@ -191,12 +191,12 @@ details.cmp ul{margin:0;padding:0 34px 14px 18px;line-height:1.9;font-size:15px}
 @keyframes flt{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
 @media(prefers-reduced-motion:reduce){.ph3,.gc,.bk3{animation:none}}
 @media(max-width:860px){
-.stage{height:410px;max-width:340px;margin-top:18px}
-.ph3{width:178px;margin-left:-89px;top:4px}
+.stage{height:392px;max-width:340px;margin-top:18px}
+.ph3{width:166px;margin-left:-83px;top:4px}
 .ph3 .ph{border-radius:28px;padding:5px}.ph3 .ph img{border-radius:23px}
-.gc{width:116px;padding:7px 9px;border-radius:14px}.gc b{font-size:12.5px}.gc small{font-size:10.5px}
+.gc{width:98px;padding:6px 8px;border-radius:13px}.gc b{font-size:12px}.gc small{font-size:10px}
 .gi{width:24px;height:24px;border-radius:8px;margin-bottom:2px}.gi svg{width:14px;height:14px}
-.g1{top:14px;right:0}.g2{top:170px;left:0}.g3{bottom:56px;right:0}
+.g1{top:-8px;right:-2px}.g2{top:196px;left:-2px}.g3{bottom:0;right:-2px}
 .bk3{width:78px;left:6px;bottom:0}
 .bl1{width:170px;height:170px}.bl2{width:140px;height:140px}.bl3{width:120px;height:120px}
 .hero h1{font-size:32px}
