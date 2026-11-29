@@ -224,5 +224,5 @@ footer{padding:22px 0}
 @media(max-width:860px){.brand{flex:none}.brand .bn small{white-space:nowrap}.cred{display:inline-block;font-size:11.5px;padding:5px 9px}.links{margin-inline-start:0}.links a.keep{display:none}nav.top .wrap{gap:8px}}
 @media(max-width:340px){.brand .bn small{display:none}}
 
-#botb{width:auto;height:54px;border-radius:999px;padding:0 18px;display:inline-flex;align-items:center;gap:9px;font:800 15.5px Cairo,Tahoma,sans-serif;white-space:nowrap;line-height:1}#botb svg{width:26px;height:26px;flex:none}#botp{bottom:68px}
-@media(max-width:380px){#bot{left:12px;bottom:14px}#botb{height:50px;padding:0 15px;font-size:15px}}
+#botb{width:78px;height:78px;border-radius:50%;padding:0;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:800 11.5px/1.15 Cairo,Tahoma,sans-serif;text-align:center}#botb svg{width:25px;height:25px;flex:none}#botb .bt{display:block;max-width:64px}#botp{bottom:92px}
+@media(max-width:380px){#bot{left:12px;bottom:14px}#botb{width:74px;height:74px}#botp{bottom:88px}}
