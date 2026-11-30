@@ -267,7 +267,7 @@ footer{padding-bottom:104px!important}
 
 /* hero counters */
 .cnts{display:flex;justify-content:center;gap:9px;margin:10px auto 4px;max-width:350px}
-.cnts>div{--a:#f5c451;--b:#c9a227;flex:1 1 0;min-width:0;position:relative;text-align:center;color:#fff;padding:7px 4px 6px;border-radius:14px;background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.05));border:1px solid color-mix(in srgb,var(--a) 55%,transparent);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 6px 16px rgba(5,12,30,.35);backdrop-filter:blur(6px);overflow:hidden}
+.cnts>div{--a:#f5c451;--b:#c9a227;flex:0 1 calc((100% - 18px)/3);min-width:0;position:relative;text-align:center;color:#fff;padding:7px 4px 6px;border-radius:14px;background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.05));border:1px solid color-mix(in srgb,var(--a) 55%,transparent);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 6px 16px rgba(5,12,30,.35);backdrop-filter:blur(6px);overflow:hidden}
 .cnts>div:before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:linear-gradient(90deg,var(--a),var(--b))}
 .cnts .k2{--a:#5bc8f5;--b:#2563eb}
 .cnts .k3{--a:#4fe0c0;--b:#0f9d8a}
