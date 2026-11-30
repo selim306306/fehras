@@ -254,3 +254,24 @@ footer{padding-bottom:104px!important}
 @media(min-width:861px){.cred{font-size:15px;padding:7px 14px}.hero .credit{font-size:17px!important;opacity:1!important}}
 
 @media(max-width:600px){.hero .cta{flex-direction:column;flex-wrap:nowrap;align-items:stretch}.hero .cta .btn{flex:none;width:100%;white-space:normal;padding:13px 14px}}
+
+/* hero: compact action buttons and round contact icons */
+.hero .cta{gap:8px;margin:12px 0 6px}
+.hero .cta .btn{padding:10px 12px;font-size:14.5px;border-radius:12px;gap:7px;line-height:1.25}
+.hero .cta .btn svg{width:17px;height:17px}
+.hero .soc3{flex-direction:row!important;justify-content:center;align-items:center;gap:14px!important;width:auto!important;margin:10px auto 2px!important}
+.hero .soc3 .sk{width:46px;height:46px;padding:0!important;border-radius:50%!important;justify-content:center;gap:0!important;flex:none}
+.hero .soc3 .sk .si{width:30px;height:30px;padding:5px}
+.hero .soc3 .sk span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media(max-width:600px){.hero .cta{flex-direction:row!important;flex-wrap:nowrap!important;align-items:stretch}.hero .cta .btn{flex:1 1 0!important;width:auto!important;min-width:0;padding:10px 8px!important;font-size:14px!important;white-space:normal!important;text-align:center}}
+
+/* hero counters */
+.cnts{display:flex;justify-content:center;gap:9px;margin:10px auto 4px;max-width:350px}
+.cnts>div{--a:#f5c451;--b:#c9a227;flex:1 1 0;min-width:0;position:relative;text-align:center;color:#fff;padding:7px 4px 6px;border-radius:14px;background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.05));border:1px solid color-mix(in srgb,var(--a) 55%,transparent);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 6px 16px rgba(5,12,30,.35);backdrop-filter:blur(6px);overflow:hidden}
+.cnts>div:before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:linear-gradient(90deg,var(--a),var(--b))}
+.cnts .k2{--a:#5bc8f5;--b:#2563eb}
+.cnts .k3{--a:#4fe0c0;--b:#0f9d8a}
+.cnts b{display:block;font-size:19px;font-weight:800;line-height:1.25;background:linear-gradient(180deg,#fff,var(--a));-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.cnts small{display:block;font-size:12px;font-weight:700;opacity:.92;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cnts .k1,.cnts .k2{display:none}
+.cnts .k1.on,.cnts .k2.on{display:block}
