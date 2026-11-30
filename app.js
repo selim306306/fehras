@@ -41,10 +41,10 @@ const MOON='<svg class="e" viewBox="0 0 24 24" stroke-linecap="round" stroke-lin
   const fb=()=>setTimeout(()=>add("b",ans(q)),350);
   if(!typed||busy||q.length>300||aiLeft()<=0||!window.fetch)return fb();
   busy=true;const w=document.createElement("div");w.className="m b";w.textContent="لحظة...";bm.appendChild(w);bm.scrollTop=bm.scrollHeight;
-  const ctl=window.AbortController?new AbortController():null,tm=setTimeout(()=>ctl&&ctl.abort(),20000);
+  const ctl=window.AbortController?new AbortController():null;let done=0,fin=()=>{if(done)return false;done=1;clearTimeout(tm);busy=false;return true},tm=setTimeout(()=>{ctl&&ctl.abort();if(fin()){w.remove();add("b",ans(q))}},12000);
   fetch(AIURL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({q:q}),signal:ctl?ctl.signal:undefined})
-   .then(r=>r.ok?r.json():Promise.reject()).then(j=>{if(!j||!j.a)throw 0;aiUse();w.innerHTML=esc(j.a)+'<div class="ainote">رد آلي بالذكاء الاصطناعي وقد يخطئ.</div>'})
-   .catch(()=>{w.remove();add("b",ans(q))}).then(()=>{clearTimeout(tm);busy=false;bm.scrollTop=bm.scrollHeight})}
+   .then(r=>r.ok?r.json():Promise.reject()).then(j=>{if(!j||!j.a)throw 0;if(!fin())return;aiUse();w.innerHTML=esc(j.a)+'<div class="ainote">رد آلي بالذكاء الاصطناعي وقد يخطئ.</div>';bm.scrollTop=bm.scrollHeight})
+   .catch(()=>{if(fin()){w.remove();add("b",ans(q))}})}
  add("b","أهلاً! أنا المساعد الذكي. اسألني أي حاجة عن البرنامج.");
  const qs=el("qs");["هل هو مجاني؟","إزاي أحمّله؟","إزاي أثبّته؟","مفاتيح الذكاء الاصطناعي","بياناتي في أمان؟"].forEach(t=>{const b=document.createElement("button");b.textContent=t;b.onclick=()=>ask(t);qs.appendChild(b)});
  el("botb").onclick=()=>el("botp").classList.toggle("open");
