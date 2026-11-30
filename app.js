@@ -1,5 +1,5 @@
 /* مفاتيح الإعداد: غيّر هذه القيم فقط */
-const SITE={repo:"selim306306/fehras",contact:"https://github.com/selim306306/fehras/issues/new",wa:"",telegram:"https://t.me/fehras_library",facebook:"",wc:"https://chat.whatsapp.com/CDvVcy7HyfP2v8WoWveALY?s=cl&p=a&iam=2"};
+const SITE={repo:"selim306306/fehras",contact:"https://github.com/selim306306/fehras/issues/new",wa:"",telegram:"https://t.me/fehras_library",facebook:"https://www.facebook.com/share/g/1bk5ootVKg/",wc:"https://chat.whatsapp.com/CDvVcy7HyfP2v8WoWveALY?s=cl&p=a&iam=2"};
 const MOON='<svg class="e" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14A8 8 0 0110 4a8 8 0 1010 10z"/></svg>',SUN='<svg class="e" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>';
 (function(){
  const r=document.documentElement,t=localStorage.getItem("th")||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");r.dataset.t=t;
