@@ -1,5 +1,5 @@
 /* مفاتيح الإعداد: غيّر هذه القيم فقط */
-const SITE={repo:"selim306306/fehras",contact:"https://github.com/selim306306/fehras/issues/new",wa:"",telegram:"https://t.me/fehras_library",facebook:""};
+const SITE={repo:"selim306306/fehras",contact:"https://github.com/selim306306/fehras/issues/new",wa:"",telegram:"https://t.me/fehras_library",facebook:"",wc:"https://chat.whatsapp.com/CDvVcy7HyfP2v8WoWveALY?s=cl&p=a&iam=2"};
 const MOON='<svg class="e" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14A8 8 0 0110 4a8 8 0 1010 10z"/></svg>',SUN='<svg class="e" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>';
 (function(){
  const r=document.documentElement,t=localStorage.getItem("th")||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");r.dataset.t=t;
@@ -43,7 +43,7 @@ const MOON='<svg class="e" viewBox="0 0 24 24" stroke-linecap="round" stroke-lin
 ;(function(){document.addEventListener('click',function(e){var x=e.target.closest&&e.target.closest('#features .card, .steps.ins li');if(x&&!e.target.closest('a'))x.classList.toggle('open')})})();
 
 ;(function(){var el=function(i){return document.getElementById(i)};if(!el("cfm"))return;
-var L=[["cwa",SITE.wa?"https://wa.me/"+SITE.wa:""],["ctg",SITE.telegram],["cfb2",SITE.facebook]];L.forEach(function(p){var e=el(p[0]);if(e&&p[1]){e.href=p[1];e.hidden=false}});
+var L=[["cwa",SITE.wa?"https://wa.me/"+SITE.wa:""],["ctg",SITE.telegram],["cwc",SITE.wc],["cfb2",SITE.facebook]];L.forEach(function(p){var e=el(p[0]);if(e&&p[1]){e.href=p[1];e.hidden=false}});
 function msg(){var t=el("cft").value,m=el("cfm").value.trim();var x="فهرس - "+t+"\n\n"+(m||"(اكتب رسالتك هنا)");if(el("cfd").checked)x+="\n\n---\nالجهاز: "+navigator.userAgent+"\nالصفحة: "+location.href;return x}
 function upd(){var t=el("cft").value,m=el("cfm").value.trim();el("cfg").href=SITE.contact+"?title="+encodeURIComponent("فهرس - "+t)+"&body="+encodeURIComponent(msg())}
 ["cft","cfm","cfd"].forEach(function(i){el(i).addEventListener("input",upd);el(i).addEventListener("change",upd)});upd();
