@@ -53,3 +53,9 @@ function fb(x,done){var t=document.createElement("textarea");t.value=x;document.
 el("cfs").onclick=function(){if(!need())return;var x=msg();if(navigator.share){navigator.share({text:x}).catch(function(){})}else{el("cfc").click()}};
 el("cfg").addEventListener("click",function(e){if(!need())e.preventDefault()});
 })();
+
+;(function(){try{if(!/^https?:$/.test(location.protocol)||!window.fetch)return;
+var P=location.pathname.replace(/\/$/,'/index.html'),K='fehras_sig_'+P,U=[P,'style.css','app.js'];
+function sig(u){return fetch(u,{method:'HEAD',cache:'no-store'}).then(function(r){return r.ok?(r.headers.get('etag')||r.headers.get('last-modified')||''):''})}
+setTimeout(function(){Promise.all(U.map(sig)).then(function(s){var n=s.join('|');if(s.some(function(x){return!x}))return;var o=localStorage.getItem(K);localStorage.setItem(K,n);
+if(o&&o!==n){Promise.all(U.map(function(u){return fetch(u,{cache:'reload'})})).then(function(){location.reload()}).catch(function(){})}}).catch(function(){})},1200)}catch(e){}})();
