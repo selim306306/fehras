@@ -1,4 +1,4 @@
-const V="fehras-pc-7";
+const V="fehras-pc-8";
 const P=["/fehras/3-fehras-pc.html","/fehras/4-fehras-pc2.html"];
 const A=P.concat(["/fehras/5-fehras-m1.json","/fehras/6-fehras-m2.json","/fehras/2-brand-icon-192.png","/fehras/2-fehras-icon-512.png"]);
 self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(A)).then(()=>self.skipWaiting()))});
