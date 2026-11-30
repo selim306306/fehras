@@ -246,3 +246,6 @@ footer a,footer a[style]{color:var(--teal2)!important;text-decoration:underline;
 [data-t=dark] footer a,[data-t=dark] footer a[style]{color:#5eead4!important}
 footer p[style*="opacity"]{opacity:1!important}
 footer{padding-bottom:104px!important}
+
+.cbtn .si{width:20px;height:20px;flex:none;margin-inline-end:8px}
+.cbtn[hidden]{display:none}
