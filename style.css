@@ -275,3 +275,5 @@ footer{padding-bottom:104px!important}
 .cnts small{display:block;font-size:12px;font-weight:700;opacity:.92;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cnts .k1,.cnts .k2{display:none}
 .cnts .k1.on,.cnts .k2.on{display:block}
+
+.ainote{margin-top:6px;font-size:11px;opacity:.6}

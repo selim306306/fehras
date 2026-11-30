@@ -32,11 +32,23 @@ const MOON='<svg class="e" viewBox="0 0 24 24" stroke-linecap="round" stroke-lin
  const contact=()=>SOC()?'<a target="_blank" rel="noopener" href="'+SOC()+'">تواصل مع صاحب البرنامج</a>':SITE.wa?'<a target="_blank" rel="noopener" href="https://wa.me/'+SITE.wa+'">راسلنا على واتساب</a>':'<a target="_blank" rel="noopener" href="'+SITE.contact+'">اكتب لنا مشكلتك أو سؤالك</a>';
  function ans(q){const w=norm(q).split(/\s+/).filter(x=>x.length>1);let best=null,bs=0;KB.forEach(e=>{const ks=norm(e.k).split(/\s+/);let s=0;w.forEach(x=>ks.forEach(k=>{if(k===x)s+=2;else if(x.length>3&&(k.includes(x)||x.includes(k))&&k.length>2)s+=1}));if(s>bs){bs=s;best=e}});
   return bs>=1?best.a:"مش متأكد إني فهمت سؤالك. جرّب تسأل عن: التحميل، التثبيت، السعر، الإنترنت، البيانات، المفاتيح. أو "+contact()+" وهنرد عليك."}
- function ask(q){q=q.trim();if(!q)return;add("u",q.replace(/</g,"&lt;"));setTimeout(()=>add("b",ans(q)),350)}
+ const AIURL="https://fehras-ai.selim30630.workers.dev",AIK="fehras_ai_day";
+ const aiLeft=()=>{try{const d=new Date().toISOString().slice(0,10),s=JSON.parse(localStorage.getItem(AIK)||"{}");return s.d===d?15-(s.n||0):15}catch(e){return 15}};
+ const aiUse=()=>{try{const d=new Date().toISOString().slice(0,10),s=JSON.parse(localStorage.getItem(AIK)||"{}");localStorage.setItem(AIK,JSON.stringify({d:d,n:(s.d===d?s.n||0:0)+1}))}catch(e){}};
+ const esc=t=>t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/\n/g,"<br>");
+ let busy=false;
+ function ask(q,typed){q=q.trim();if(!q)return;add("u",q.replace(/</g,"&lt;"));
+  const fb=()=>setTimeout(()=>add("b",ans(q)),350);
+  if(!typed||busy||q.length>300||aiLeft()<=0||!window.fetch)return fb();
+  busy=true;const w=document.createElement("div");w.className="m b";w.textContent="لحظة...";bm.appendChild(w);bm.scrollTop=bm.scrollHeight;
+  const ctl=window.AbortController?new AbortController():null,tm=setTimeout(()=>ctl&&ctl.abort(),20000);
+  fetch(AIURL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({q:q}),signal:ctl?ctl.signal:undefined})
+   .then(r=>r.ok?r.json():Promise.reject()).then(j=>{if(!j||!j.a)throw 0;aiUse();w.innerHTML=esc(j.a)+'<div class="ainote">رد آلي بالذكاء الاصطناعي وقد يخطئ.</div>'})
+   .catch(()=>{w.remove();add("b",ans(q))}).then(()=>{clearTimeout(tm);busy=false;bm.scrollTop=bm.scrollHeight})}
  add("b","أهلاً! أنا المساعد الذكي. اسألني أي حاجة عن البرنامج.");
  const qs=el("qs");["هل هو مجاني؟","إزاي أحمّله؟","إزاي أثبّته؟","مفاتيح الذكاء الاصطناعي","بياناتي في أمان؟"].forEach(t=>{const b=document.createElement("button");b.textContent=t;b.onclick=()=>ask(t);qs.appendChild(b)});
  el("botb").onclick=()=>el("botp").classList.toggle("open");
- el("bf").onsubmit=e=>{e.preventDefault();const i=el("bq");ask(i.value);i.value=""};
+ el("bf").onsubmit=e=>{e.preventDefault();const i=el("bq");ask(i.value,true);i.value=""};
  el("bc").href=SOC()?SOC():SITE.wa?"https://wa.me/"+SITE.wa:SITE.contact;
 })();
 
