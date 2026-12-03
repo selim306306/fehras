@@ -1,7 +1,22 @@
-const V="fehras-pc-1";
-const P=["/fehras/3-fehras-pc.html","/fehras/4-fehras-pc2.html"];
-const A=P.concat(["/fehras/5-fehras-m1.json","/fehras/6-fehras-m2.json","/fehras/2-brand-icon-192.png","/fehras/2-fehras-icon-512.png"]);
-self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(A)).then(()=>self.skipWaiting()))});
-self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
-self.addEventListener("fetch",e=>{const r=e.request,u=new URL(r.url);if(r.method!=="GET"||u.origin!==location.origin||!A.includes(u.pathname))return;
-e.respondWith(fetch(r).then(x=>{if(x&&x.ok){const y=x.clone();caches.open(V).then(c=>c.put(u.pathname,y))}return x}).catch(()=>caches.match(u.pathname)))});
+/* فهرس: عامل الخدمة. الصفحات دائماً من الشبكة أولاً (cache reload)، والنسخة المخزنة للعمل دون اتصال فقط. */
+const BUILD='1.75';const CACHE='fehras-pwa-'+BUILD;
+const BASE=self.registration.scope;
+const SHELL=['3-fehras-pc.html','4-fehras-pc2.html','5-fehras-m1.json','6-fehras-m2.json','2-brand-icon-192.png','2-fehras-icon-512.png'].map(p=>BASE+p);
+const NET_MS=4000;
+async function killAll(){try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}try{await self.registration.unregister()}catch(e){}
+ try{const cs=await self.clients.matchAll({type:'window'});cs.forEach(c=>{try{c.navigate(c.url)}catch(e){}})}catch(e){}}
+async function killCheck(){try{const r=await fetch(BASE+'version.json?k='+Date.now(),{cache:'no-store'});if(!r.ok)return false;const j=await r.json();if(j&&j.kill===true){await killAll();return true}}catch(e){}return false}
+self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>Promise.all(SHELL.map(u=>fetch(u,{cache:'reload'}).then(r=>{if(r&&r.ok)return c.put(u,r)}).catch(()=>{})))))});
+self.addEventListener('activate',e=>{e.waitUntil((async()=>{if(await killCheck())return;const ks=await caches.keys();await Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))})())});
+function withTimeout(p,ms){return new Promise((res,rej)=>{const t=setTimeout(()=>rej(new Error('timeout')),ms);p.then(v=>{clearTimeout(t);res(v)},e=>{clearTimeout(t);rej(e)})})}
+self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url);if(u.origin!==location.origin)return;
+ const key=u.origin+u.pathname;const isShell=SHELL.includes(key);const isNav=r.mode==='navigate';
+ if(!isShell&&!isNav)return;
+ if(u.pathname.indexOf(new URL(BASE).pathname)!==0)return;
+ e.respondWith((async()=>{
+  try{const resp=await withTimeout(fetch(isNav?r.url:key,{cache:'reload'}),NET_MS);
+   if(resp&&resp.ok&&SHELL.includes(key)){const c=await caches.open(CACHE);c.put(key,resp.clone())}
+   if(isNav){killCheck()}
+   return resp}
+  catch(err){const m=await caches.match(key,{ignoreSearch:true});if(m)return m;return fetch(r)}
+ })())});
