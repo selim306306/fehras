@@ -1,60 +1,68 @@
-# فهرس: معايير التصميم (المرجع الوحيد لكل شاشة)
+# فهرس: نظام الألوان ومعايير التصميم (المرجع الوحيد)
 
-Design standards for Fehras. Every screen is checked against this file before it ships. Appearance only: these rules never move a control, change a label or reorder content.
-Status key: [APPLIED] on the home screen in 1.76. [TARGET] the rule, not yet applied to other screens.
+Source of truth for every screen. Appearance only: nothing here moves a control, changes a label or reorders content. Tokens live in `w76/05-tokens.js` as CSS variables.
 
-## 1. Palette (one accent)
-| Role | Value | Use |
-|---|---|---|
-| Teal (brand surface) | #13627a to #0f4d68 | header, write bar frame, primary buttons |
-| Navy (ink, deep surface) | #173c63 | headings, numbers, dark card |
-| Text secondary | #5d6b7e | labels, helper text |
-| Surface | #ffffff on app background | cards, chips |
-| Accent: gold | #c8a24a | ONLY: the «مجاني مدى الحياة» badge and the thin ring of the write bar |
-Rules: gold is never used for card borders, chip borders, icons, links or body text. Status colours (red/green/amber) appear only for state (overdue, available, warning), never decoration. No new hue without a written reason here. Dark mode is an inversion on `html.dk`: write colours pre-inversion and add an `html.dk` override wherever a rule uses `!important` on a background.
+## 1. Rules
+1. No component references a raw hex. Only tokens: `var(--teal-7)`, `var(--white)`.
+2. Each hue has 9 steps, 1 lightest to 9 darkest. Steps are generated from one fixed lightness curve (L 96, 90, 81, 70, 58, 46, 35, 25, 15) so step N means the same lightness in every hue.
+3. Separation rule: an element on a coloured surface must sit at least 2 steps away on the ramp from that surface (blue on blue is a defect). Where two ramps meet, the contrast ratio is recorded too.
+4. Text on a surface: at least 4.5:1 (WCAG AA). Large text (18px+, or 14px+ bold), icons and control edges: at least 3:1. Recorded below, measured, not asserted.
+5. One accent: gold. Allowed only for the «مجاني مدى الحياة» badge (gold-4) and the write-bar ring (gold-5). Never on card borders, chip borders, icons, links or text.
+6. Red only for overdue and errors. Green only for ok state. Never decoration.
+7. Dark mode is an inversion filter on `html.dk`: write pre-inversion tokens; add an `html.dk` override where a rule uses `!important` on a background.
 
-## 2. Radius scale
-12 (small: buttons, chips, inputs, dark wrapper), 16 (cards), 24 (header bottom corners, sheets). Pill shapes (999) only for chips and badges. No other values.
+## 2. Ramps
+| Hue | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
+|---|---|---|---|---|---|---|---|---|---|
+| teal (سطح العلامة) | #f1f6f8 | #d9ebf2 | #b1dded | #83c9e2 | #51b3d6 | #2d97be | #227391 | #185267 | #0f313e |
+| navy (الحبر والأسطح العميقة) | #f2f4f8 | #dbe4f0 | #b5cbe8 | #8badda | #5c8ccc | #386db2 | #2b5388 | #1f3b61 | #12243a |
+| gold (اللمسة الوحيدة) | #f8f6f2 | #f1eada | #ebdab2 | #dfc486 | #d2ad56 | #b99131 | #8d6e25 | #654f1b | #3c2f10 |
+| gray (المحايد والأسطح) | #f4f5f6 | #e3e5e8 | #c8ced5 | #a8b1bd | #8592a3 | #657386 | #4d5866 | #373f49 | #21262c |
+| red (التأخر فقط) | #f8f2f1 | #f2dbd9 | #edb6b1 | #e28b83 | #d65d51 | #be392d | #912b22 | #671f18 | #3e120f |
+| green (الحالة الجيدة فقط) | #f2f7f5 | #ddeee6 | #bae3cf | #92d3b2 | #67c194 | #44a775 | #347f59 | #255b40 | #163626 |
 
-## 3. Elevation: two shadows, one light from above
-- Level 1 (cards): `0 1px 2px rgba(15,40,70,.08), 0 4px 12px rgba(15,40,70,.07)`
-- Level 2 (raised: write bar, floating buttons, sheets): `0 1px 3px rgba(15,40,70,.10), 0 10px 24px rgba(15,40,70,.12)`
-Each shadow is a tight contact layer plus a soft spread layer. Cards have no border. Never mix a border and a shadow on the same card. Shadows always fall down, never sideways.
+Plus `--white` #ffffff for card and chip surfaces.
 
-## 4. Spacing: 8pt rhythm
-Allowed values: 4 (inside a chip only), 8, 16, 24, 32. Gap between stacked cards 16. Card inner padding 16. Screen side margin 16 (10 only for the write bar frame, which is already settled). [APPLIED: card gap 16. TARGET: padding and margins on other screens.]
+## 3. Home screen mapping
+Header: teal-7, shifting to teal-6 only in the bottom band below all text. Write-bar frame navy-9, bar white with gold-5 ring. Stat cards: total navy-9, loaned white, overdue red-1 with red-7 text. Chips: white with navy-8 text. Badge: gold-4 with navy-9 text. Version chip: navy-9 with teal-1 text. Search button teal-7, barcode navy-7, mic teal-8. Secondary labels gray-7.
 
-## 5. Type (Cairo)
-| Level | Size / weight | Line-height | Use |
+## 4. Measured contrast (text and controls)
+| Pair | Foreground | Background | Ratio | Needs | Result |
+|---|---|---|---|---|---|
+| اسم المدرسة/فهرس على الترويسة | white | teal-7 | 5.34 | 4.5 | PASS |
+| الوصف تحت فهرس | teal-1 | teal-7 | 4.91 | 4.5 | PASS |
+| نص الترويسة عند أسفلها | white | teal-6 | 3.34 | 3.0 | PASS |
+| الشارات البيضاء (نص navy-8) | navy-8 | white | 11.31 | 4.5 | PASS |
+| شارة مجاني مدى الحياة | navy-9 | gold-4 | 9.24 | 4.5 | PASS |
+| شارة الإصدار | teal-1 | navy-9 | 14.40 | 4.5 | PASS |
+| شريط الكتابة (نص) | navy-8 | white | 11.31 | 4.5 | PASS |
+| بطاقة الإجمالي: رقم | white | navy-9 | 15.68 | 4.5 | PASS |
+| بطاقة الإجمالي: عنوان | navy-2 | navy-9 | 12.22 | 4.5 | PASS |
+| بطاقة المعارة: رقم | navy-8 | white | 11.31 | 4.5 | PASS |
+| بطاقة المعارة: عنوان | gray-7 | white | 7.23 | 4.5 | PASS |
+| بطاقة المتأخرة: نص | red-7 | red-1 | 7.37 | 4.5 | PASS |
+| زر البحث (أيقونة) | white | teal-7 | 5.34 | 3.0 | PASS |
+| زر الباركود (نص) | white | navy-7 | 7.79 | 4.5 | PASS |
+| زر الميكروفون | white | teal-8 | 8.60 | 3.0 | PASS |
+| سطر الذكاء الاصطناعي في الإعدادات | gray-7 | white | 7.23 | 4.5 | PASS |
+
+Known fails to avoid: white on gold-4 or gold-5 (below 3), teal-1 on teal-6 or lighter.
+
+## 5. Surface separation (home)
+| Element | Surface | Steps apart | Contrast |
 |---|---|---|---|
-| Brand | 30 / 900 | 1.3 | «فهرس» in header |
-| Title | 20 / 800 | 1.4 | school name, screen titles |
-| Section | 17 / 700 | 1.5 | card headings |
-| Body | 15 / 500 | 1.7 | paragraphs, list rows |
-| Label | 13 / 600 | 1.7 | stat labels, chips, helper text |
-| Caption | 12 / 500 | 1.6 | footnotes, version |
-Numbers in stat cards: weight 800, line-height 1.3.
-Arabic rules: letter-spacing is always 0 (spacing breaks letter joins); line-height at least 1.6, 1.7 inside cards; never bold-italic or faux-italic; no all-caps tricks; no text under 12px; right aligned with `dir=rtl`. Use only the weights above.
+| write-bar frame navy-9 | header top teal-7 | 2 | 2.93 |
+| total card navy-9 | header bottom teal-6 | 3 | 4.69 |
+| version chip navy-9 | header teal-7 | 2 | 2.93 |
+| gold badge gold-4 | header teal-7 | 3 | 3.15 |
+| white chips | header teal-7 | white | 5.34 |
 
-## 6. Icons
-Line icons, stroke 1.8, round caps and joins, no fill unless the icon is a solid state mark. Sizes 20 (inline) and 24 (buttons). One icon style per screen. No emoji anywhere in UI or print (phones show squares).
+## 6. Shape, shadow, space, type, icons
+- Radius 12 / 16 / 24 only (tokens --r1..--r3). Pills for chips.
+- Shadows: --sh1 (cards) and --sh2 (raised), each a contact layer plus a soft layer from one light above, tinted from navy-9. No borders on cards.
+- Spacing 8pt: 8, 16, 24, 32 (4 inside chips). Card gap 16. [applied on home: card gap only; other screens TARGET]
+- Type (Cairo): brand 30/900, title 20/800, section 17/700, body 15/500, label 13/600, caption 12/500. Letter-spacing always 0. Line-height at least 1.6, 1.7 in cards. [type scale is a proposed standard, not measured from every screen]
+- Icons: line, stroke 1.8, round caps, 20 and 24. No emoji.
 
-## 7. Contrast floor
-Measured WCAG ratios, computed from the values above.
-- Normal text (under 18px or under 14px bold): at least 4.5:1. Large text: at least 3:1. Icons and control edges: at least 3:1.
-- Chips on the teal header: white fill, navy text. Navy #173c63 on white = 11.3. White chip against teal #13627a = 6.9 (edge visibility). Pass.
-- Badge: navy text on gold. #173c63 on #c8a24a = 4.7 (pass); prefer #0b2a4a = 6.0. White on gold = 2.4 FAIL, never use. Gold text on teal = 3.8 FAIL for body text, large decorative only.
-- White text on teal #0f4d68 = 9.2, on #13627a = 6.9. Pass.
-- Secondary text #5d6b7e on white = 5.4. Pass. Anything lighter than #5d6b7e on white fails.
-- Check dark mode separately after inversion.
-
-## 8. Per-screen checklist
-1. Palette: gold appears only where section 1 permits.
-2. Only radii 12/16/24.
-3. Cards use the two shadows, no borders.
-4. Spacing values from the 8pt list.
-5. Type from the scale, letter-spacing 0, card line-height 1.7.
-6. Icons stroke 1.8, one style.
-7. Every chip, badge and label clears section 7 in light and dark.
-8. Screenshot light and dark at 320 and 360, with and without a school name. Nothing moved, nothing relabeled.
-9. No emoji, no hardcoded names (names come from Settings, empty shows dots).
+## 7. Per-screen check
+Tokens only; 2-step separation; every pair measured and listed; light and dark screenshots at 320 and 360 with and without a school name; nothing moved or relabeled.
