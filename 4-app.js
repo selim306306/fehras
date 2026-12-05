@@ -2,8 +2,10 @@
 const SITE={repo:"selim306306/fehras",contact:"https://github.com/selim306306/fehras/issues/new",wa:""};
 const MOON='<svg class="e" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14A8 8 0 0110 4a8 8 0 1010 10z"/></svg>',SUN='<svg class="e" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>';
 (function(){
- const r=document.documentElement,t=localStorage.getItem("th")||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");r.dataset.t=t;
- const tg=document.getElementById("tg");if(tg){tg.innerHTML=t==="dark"?SUN:MOON;tg.onclick=()=>{const n=r.dataset.t==="dark"?"light":"dark";r.dataset.t=n;localStorage.setItem("th",n);tg.innerHTML=n==="dark"?SUN:MOON}}
+ const LSg=k=>{try{return localStorage.getItem(k)}catch(e){return null}},LSs=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+ let t=LSg("th");if(t!=="dark"&&t!=="light"){try{t=matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light"}catch(e){t="light"}}
+ const r=document.documentElement;r.dataset.t=t;
+ const tg=document.getElementById("tg");if(tg){tg.innerHTML=t==="dark"?SUN:MOON;tg.onclick=()=>{const n=r.dataset.t==="dark"?"light":"dark";r.dataset.t=n;LSs("th",n);tg.innerHTML=n==="dark"?SUN:MOON}}
  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.12});
  document.querySelectorAll(".rv").forEach(e=>io.observe(e));
  document.querySelectorAll("[data-n]").forEach(el=>{const to=+el.dataset.n;let done=0;new IntersectionObserver((es,o)=>{if(es[0].isIntersecting&&!done){done=1;const s=performance.now();(function f(n){const k=Math.min(1,(n-s)/1200);el.textContent=Math.round(to*(1-Math.pow(1-k,3)))+(el.dataset.s||"");if(k<1)requestAnimationFrame(f)})(s);o.disconnect()}}).observe(el)});

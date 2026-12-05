@@ -2,8 +2,10 @@
 const SITE={repo:"selim306306/fehras",contact:"https://github.com/selim306306/fehras/issues/new",wa:"",telegram:"https://t.me/fehras_library",facebook:"https://www.facebook.com/share/g/1bk5ootVKg/",wc:"https://chat.whatsapp.com/CDvVcy7HyfP2v8WoWveALY?s=cl&p=a&iam=2"};
 const MOON='<svg class="e" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14A8 8 0 0110 4a8 8 0 1010 10z"/></svg>',SUN='<svg class="e" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>';
 (function(){
- const r=document.documentElement,t=localStorage.getItem("th")||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");r.dataset.t=t;
- const tg=document.getElementById("tg");if(tg){tg.innerHTML=t==="dark"?SUN:MOON;tg.onclick=()=>{const n=r.dataset.t==="dark"?"light":"dark";r.dataset.t=n;localStorage.setItem("th",n);tg.innerHTML=n==="dark"?SUN:MOON}}
+ const LSg=k=>{try{return localStorage.getItem(k)}catch(e){return null}},LSs=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+ let t=LSg("th");if(t!=="dark"&&t!=="light"){try{t=matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light"}catch(e){t="light"}}
+ const r=document.documentElement;r.dataset.t=t;
+ const tg=document.getElementById("tg");if(tg){tg.innerHTML=t==="dark"?SUN:MOON;tg.onclick=()=>{const n=r.dataset.t==="dark"?"light":"dark";r.dataset.t=n;LSs("th",n);tg.innerHTML=n==="dark"?SUN:MOON}}
  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.12});
  document.querySelectorAll(".rv").forEach(e=>io.observe(e));
  document.querySelectorAll("[data-n]").forEach(el=>{const to=+el.dataset.n;let done=0;new IntersectionObserver((es,o)=>{if(es[0].isIntersecting&&!done){done=1;const s=performance.now();(function f(n){const k=Math.min(1,(n-s)/1200);el.textContent=Math.round(to*(1-Math.pow(1-k,3)))+(el.dataset.s||"");if(k<1)requestAnimationFrame(f)})(s);o.disconnect()}}).observe(el)});
@@ -60,14 +62,18 @@ function msg(){var t=el("cft").value,m=el("cfm").value.trim();var x="فهرس - 
 function upd(){var t=el("cft").value,m=el("cfm").value.trim();el("cfg").href=SITE.contact+"?title="+encodeURIComponent("فهرس - "+t)+"&body="+encodeURIComponent(msg())}
 ["cft","cfm","cfd"].forEach(function(i){el(i).addEventListener("input",upd);el(i).addEventListener("change",upd)});upd();
 function need(){if(!el("cfm").value.trim()){el("cfnote").textContent="اكتب رسالتك الأول.";el("cfm").focus();return false}return true}
-el("cfc").onclick=function(){if(!need())return;var x=msg();var done=function(){el("cfnote").textContent="تم النسخ. الصقها وابعتها لصاحب البرنامج."};if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(x).then(done,function(){fb(x,done)})}else fb(x,done)};
-function fb(x,done){var t=document.createElement("textarea");t.value=x;document.body.appendChild(t);t.select();try{document.execCommand("copy");done()}catch(e){el("cfnote").textContent="النسخ مش شغال، انسخ النص من الخانة يدويا."}t.remove()}
+el("cfc").onclick=function(){if(!need())return;var x=msg(),done=function(){el("cfnote").textContent="تم النسخ. الصقها وابعتها لصاحب البرنامج."},fail=function(){el("cfnote").textContent="النسخ مش شغال، انسخ النص من الخانة يدويا."};if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(x).then(done,function(){fb(x,done,fail)})}else fb(x,done,fail)};
+function fb(x,done,fail){var t=document.createElement("textarea");t.value=x;t.setAttribute("readonly","");t.style.position="fixed";t.style.top="0";t.style.right="0";t.style.left="auto";t.style.opacity="0";t.style.height="1px";t.style.border="0";document.body.appendChild(t);var ok=false;try{t.focus();t.select();if(t.setSelectionRange)t.setSelectionRange(0,t.value.length);ok=document.execCommand("copy")===true}catch(e){ok=false}t.remove();if(ok){done()}else{fail()}}
 el("cfs").onclick=function(){if(!need())return;var x=msg();if(navigator.share){navigator.share({text:x}).catch(function(){})}else{el("cfc").click()}};
 el("cfg").addEventListener("click",function(e){if(!need())e.preventDefault()});
 })();
 
 ;(function(){try{if(!/^https?:$/.test(location.protocol)||!window.fetch)return;
-var P=location.pathname.replace(/\/$/,'/index.html'),K='fehras_sig_'+P,U=[P,'style.css','app.js'];
+var P=location.pathname,K='fehras_sig_'+P,U=[P,'style.css','app.js'];
 function sig(u){return fetch(u,{method:'HEAD',cache:'no-store'}).then(function(r){return r.ok?(r.headers.get('etag')||r.headers.get('last-modified')||''):''})}
-setTimeout(function(){Promise.all(U.map(sig)).then(function(s){var n=s.join('|');if(s.some(function(x){return!x}))return;var o=localStorage.getItem(K);localStorage.setItem(K,n);
-if(o&&o!==n){Promise.all(U.map(function(u){return fetch(u,{cache:'reload'})})).then(function(){location.reload()}).catch(function(){})}}).catch(function(){})},1200)}catch(e){}})();
+function sg(){try{return localStorage.getItem(K)}catch(e){return null}}
+function ss(v){try{localStorage.setItem(K,v)}catch(e){}}
+setTimeout(function(){Promise.all(U.map(sig)).then(function(s){if(s.some(function(x){return!x}))return;var n=s.join('|'),o=sg();
+if(!o){ss(n);return}
+if(o===n)return;
+Promise.all(U.map(function(u){return fetch(u,{cache:'reload'})})).then(function(){ss(n);location.reload()}).catch(function(){})}).catch(function(){})},1200)}catch(e){}})();
