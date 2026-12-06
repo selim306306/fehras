@@ -1,5 +1,5 @@
 /* فهرس: عامل الخدمة. الصفحات دائماً من الشبكة أولاً (cache reload)، والنسخة المخزنة للعمل دون اتصال فقط. */
-const BUILD='1.85';const CACHE='fehras-pwa-'+BUILD;
+const BUILD='1.85b';const CACHE='fehras-pwa-'+BUILD;
 const BASE=self.registration.scope;
 const SHELL=['index.html','3-fehras-pc.html','4-fehras-pc2.html','5-fehras-m1.json','6-fehras-m2.json','2-brand-icon-192.png','2-fehras-icon-512.png','3-icon-maskable-192.png','3-icon-maskable-512.png','manifest.webmanifest'].map(p=>BASE+p);
 const NET_MS=4000;
