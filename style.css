@@ -283,3 +283,6 @@ footer{padding-bottom:104px!important}
 /* assistant button: keep it off the hero loan card on small screens */
 #bot{transition:opacity .25s,transform .25s}
 #bot.nb{opacity:0;transform:translateY(16px);pointer-events:none}
+
+/* secondary button inside a light note box: readable on pale backgrounds */
+.note .b2{background:#fff;color:#1f3a5f;border:1px solid #1f3a5f}
