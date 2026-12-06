@@ -1,0 +1,44 @@
+{
+  "id": "/fehras/",
+  "name": "فهرس — إدارة المكتبات المدرسية",
+  "short_name": "فهرس",
+  "description": "برنامج عربي لإدارة المكتبات المدرسية: تسجيل الكتب بالكاميرا، الإعارة والإرجاع، الجرد والسجلات والطباعة.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "3-fehras-pc.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f2f6f8",
+  "theme_color": "#1f3a5f",
+  "categories": [
+    "education",
+    "productivity"
+  ],
+  "icons": [
+    {
+      "src": "2-brand-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "3-icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "2-fehras-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "3-icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
