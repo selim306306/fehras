@@ -279,3 +279,7 @@ footer{padding-bottom:104px!important}
 .ainote{margin-top:6px;font-size:11px;opacity:.6}
 
 .ph3 .ph:after{display:none}
+
+/* assistant button: keep it off the hero loan card on small screens */
+#bot{transition:opacity .25s,transform .25s}
+#bot.nb{opacity:0;transform:translateY(16px);pointer-events:none}
