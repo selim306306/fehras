@@ -1,7 +1,7 @@
 /* فهرس: عامل الخدمة. الصفحات دائماً من الشبكة أولاً (cache reload)، والنسخة المخزنة للعمل دون اتصال فقط. */
-const BUILD='1.87';const CACHE='fehras-pwa-'+BUILD;
+const BUILD='1.87b';const CACHE='fehras-pwa-'+BUILD;
 const BASE=self.registration.scope;
-const SHELL=['index.html','3-fehras-pc.html','4-fehras-pc2.html','5-fehras-m1.json','6-fehras-m2.json','2-brand-icon-192.png','2-fehras-icon-512.png','3-icon-maskable-192.png','3-icon-maskable-512.png','manifest.webmanifest'].map(p=>BASE+p);
+const SHELL=['index.html','3-3-fehras-pc.html','4-fehras-pc2.html','5-fehras-m1.json','6-fehras-m2.json','2-brand-icon-192.png','2-fehras-icon-512.png','3-icon-maskable-192.png','3-icon-maskable-512.png','manifest.webmanifest'].map(p=>BASE+p);
 const NET_MS=4000;
 async function killAll(){try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}try{await self.registration.unregister()}catch(e){}
  try{const cs=await self.clients.matchAll({type:'window'});cs.forEach(c=>{try{c.navigate(c.url)}catch(e){}})}catch(e){}}
