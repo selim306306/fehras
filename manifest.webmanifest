@@ -5,7 +5,7 @@
   "description": "برنامج عربي لإدارة المكتبات المدرسية: تسجيل الكتب بالكاميرا، الإعارة والإرجاع، الجرد والسجلات والطباعة.",
   "lang": "ar",
   "dir": "rtl",
-  "start_url": "3-fehras-pc.html",
+  "start_url": "3-3-fehras-pc.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
