@@ -6486,6 +6486,7 @@ gCall=async function(parts,extra){
   var body={contents:[{parts:parts}]};
   var force="";
   Object.assign(body,extra||{});
+  if(body.__att){ att=Math.min(att,Number(body.__att)||att); delete body.__att }
   if(body.__model){ force=String(body.__model); delete body.__model;
     var fl=force?[force].concat(list.filter(function(x){return x!==force})):list; list=fl; }
   var last=null, tries=0, saw404=false;
@@ -6521,13 +6522,15 @@ gCall=async function(parts,extra){
       if(st===400){ cool(m,24*3600*1000); continue }
       if(st===429){ cool(m,10*60*1000); if(tries>=2) throw e; continue }        /* حصة الموديل ده: نجرب غيره */
       if(st===500||st===502||st===503||st===504){ cool(m,10*60*1000); continue }
-      if(st===-1) throw e;                                                     /* الشبكة بايظة: مفيش فايدة نجرب */
+      if(st===-1) throw e;
+      if(st===-3){ cool(m,2*60*1000);
+        if(Date.now()+30000>hard) break }
       continue;                                                                /* مهلة أو رد فاضي: نجرب اللي بعده */
     }
   }
   if(saw404){ try{ LS.set("gmodels","") }catch(e){} }   /* نحدّث قائمة الموديلات المرة الجاية */
   if((last&&last.status===-3)||Date.now()>=hard-2000){
-    var te=arErr(-3,"القراءة خدت وقت أطول من المسموح ("+Math.round(cap/1000)+" ثانية) ولسه ما خلصتش. جرّب «إعادة القراءة»، أو صوّر الغلاف لوحده بصورة أوضح. المفتاح سليم — المشكلة في سرعة الشبكة أو رفع الصورة.");
+    var te=arErr(-3,"القراءة خدت وقت أطول من المسموح ("+Math.round(cap/1000)+" ثانية) ولسه ما خلصتش. المفتاح سليم. السبب غالباً رفع الصورة على شبكة بطيئة أو إن الموديل اتأخر في الرد — جرّب «إعادة القراءة»، أو صوّر الغلاف لوحده بصورة أوضح.");
     if(last&&last.gmsg&&last.status!==-3) te.ar=String(last.gmsg).slice(0,120)+" — "+te.ar;
     throw te;
   }
@@ -6572,7 +6575,7 @@ if(typeof readPhoto==="function"){
     try{ var a=JSON.parse(LS.get("greadlog")||"[]"); a.unshift(o); LS.set("greadlog",JSON.stringify(a.slice(0,10))) }catch(e){}
   };
   readPhoto=async function(t){
-    var t0=Date.now();
+    var t0=Date.now(), prevDead=window.GDEAD||0;
     window.GDEAD=t0+100000; window.GREADMS=0;
     var out=null, err=null;
     try{ out=await _rp.apply(this,arguments) }
@@ -6581,7 +6584,7 @@ if(typeof readPhoto==="function"){
     if(out){
       try{
         var missG=!String(out.general||"").trim(), missS=!String(out.special||"").trim();
-        if((missG||missS)&&t&&t.blob&&(window.GDEAD-Date.now())>26000){
+        if((missG||missS)&&t&&t.blob&&(window.GDEAD-Date.now())>35000){
           try{
             dx("محاولة تانية: قصّة مكبّرة على منطقة الختم");
             var z=await zoomAsk(t.blob,{x:0.04,y:0.10,w:0.92,h:0.80},1.6,
@@ -6608,7 +6611,7 @@ if(typeof readPhoto==="function"){
           }
         }catch(e){ dx("الرأي التاني فشل: "+((e&&e.gmsg)||(e&&e.message)||e)) }
         var missI=!String(out.isbn||"").trim();
-        if(missI&&t&&t.blob&&(window.GDEAD-Date.now())>22000){
+        if(missI&&t&&t.blob&&(window.GDEAD-Date.now())>32000){
           try{
             dx("محاولة تانية: شريط الترقيم الدولى أسفل الغلاف");
             var w2=await zoomAsk(t.blob,{x:0,y:0.58,w:1,h:0.42},2,
@@ -6625,7 +6628,7 @@ if(typeof readPhoto==="function"){
       try{ dx("الخلاصة: فشلت بعد "+Math.round(window.GREADMS/1000)+" ثانية · السبب: "+((err&&err.ar)||(err&&err.gmsg)||(err&&err.message)||err)+" · محاولات: "+(GDIAG||[]).length) }catch(e){}
       logRead({t:Date.now(),ms:window.GREADMS,model:window.GMODEL||"",ok:0,why:String((err&&(err.ar||err.gmsg||err.message))||"").slice(0,120)});
     }
-    window.GDEAD=0;
+    window.GDEAD=prevDead;
     if(err) throw err;
     return out;
   };
@@ -6696,7 +6699,7 @@ function cropPart(b,rect,scale){
 async function zoomAsk(blob,rect,scale,text){
   var c=await cropPart(blob,rect,scale);
   var parts=[{text:text},{inline_data:{mime_type:"image/jpeg",data:await blobB64(c)}}];
-  var raw=await gCall(parts,{generationConfig:{responseMimeType:"application/json",temperature:0}});
+  var raw=await gCall(parts,{generationConfig:{responseMimeType:"application/json",temperature:0},__att:25000});
   return parseJSON(raw);
 }
 
@@ -6710,7 +6713,7 @@ async function secondOpinion(t,primary){
   var head=(typeof READ_PROMPT==="string"?READ_PROMPT:"")+PG+" أعد JSON فقط.";
   var parts=[{text:head}];
   for(var n of [t.blob,t.blob2]) if(n) parts.push({inline_data:{mime_type:"image/jpeg",data:await blobB64(await aiShrink(n))}});
-  var raw=await gCall(parts,{generationConfig:{responseMimeType:"application/json",temperature:0},__model:alt});
+  var raw=await gCall(parts,{generationConfig:{responseMimeType:"application/json",temperature:0},__model:alt,__att:30000});
   return {model:alt,d:parseJSON(raw)};
 }
 /* مصدر كل خانة من الخانات الحرجة (اللي بتتكتب على الكتاب) */
