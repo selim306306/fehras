@@ -6396,6 +6396,7 @@ function arErr(status,msg){ var e=new Error("ar"); e.status=status; e.ar=msg; e.
 
 /* طلب واحد بمهلة حقيقية (الصور بتاخد وقت في الرفع): fetch الأول، ومسار أندرويد الأصلي لو الـ WebView فشل */
 async function gReq(url,opts,ms){
+  var dl=Date.now()+ms;
   var ac=new AbortController(), tm=setTimeout(function(){ try{ ac.abort() }catch(e){} },ms);
   try{ var r=await fetch(url,Object.assign({},opts,{signal:ac.signal})); clearTimeout(tm); return r }
   catch(err){
@@ -6403,7 +6404,8 @@ async function gReq(url,opts,ms){
     var aborted=!!(err&&err.name==="AbortError");
     var webErr=aborted?("الشبكة بطيئة والطلب طال (مهلة "+Math.round(ms/1000)+" ثانية)"):String((err&&err.message)||err);
     if(!(window.AndroidApp&&AndroidApp.httpStart)) throw netErr(webErr,aborted);
-    var r2=await Promise.race([nativeFetch(url,opts),new Promise(function(res){ setTimeout(function(){ res({status:0,err:webErr,tmo:1}) },ms) })]);
+    var left2=Math.max(5000,dl-Date.now());
+    var r2=await Promise.race([nativeFetch(url,opts),new Promise(function(res){ setTimeout(function(){ res({status:0,err:webErr,tmo:1}) },left2) })]);
     if(!r2||!r2.status) throw netErr("WebView: "+webErr+" | native: "+((r2&&r2.err)||""),!!(r2&&r2.tmo));
     return {ok:r2.status>=200&&r2.status<300,status:r2.status,native:true,
       json:async function(){ return JSON.parse(r2.body) },text:async function(){ return r2.body }};
@@ -6441,12 +6443,13 @@ async function gTry(model,body,hard,att){
 function aiShrink(b){
   return new Promise(function(res){
     try{
-      if(!b||!b.size||b.size<1200000) return res(b);
+      if(!b) return res(b);
       var im=new Image();
       im.onload=function(){
         try{
           var w=im.naturalWidth,h=im.naturalHeight,mx=Math.max(w,h);
-          if(mx<=2000) return res(b);
+          if(mx<=2000&&(b.size||0)<1500000) return res(b);   /* صغيرة ومضغوطة خلاص: سيبها زي ما هي */
+          if(mx<=1600) return res(b);
           var k=1600/mx,c=document.createElement("canvas");
           c.width=Math.round(w*k); c.height=Math.round(h*k);
           var g=c.getContext("2d"); g.fillStyle="#fff"; g.fillRect(0,0,c.width,c.height); g.drawImage(im,0,0,c.width,c.height);
@@ -6481,8 +6484,12 @@ gCall=async function(parts,extra){
   var hard=Date.now()+cap;
   if(window.GDEAD&&window.GDEAD<hard) hard=window.GDEAD;   /* السقف الكلي لقراءة الكتاب */
 
-  var list=await gOrder();
-  if(!list.length) throw arErr(404,"مفيش موديل Gemini متاح للمفتاح ده. اتأكد إن المفتاح من aistudio.google.com/apikey وإن الخدمة مفعّلة عليه.");
+  var list=[];
+  try{ list=await gOrder() }catch(e){ throw netErr("تعذّر جلب قائمة الموديلات: "+((e&&(e.detail||e.message))||e),true) }
+  if(!list.length){
+    if(!navigator.onLine) throw netErr("مفيش إنترنت على الجهاز",true);
+    throw arErr(404,"مفيش موديل Gemini متاح للمفتاح ده. اتأكد إن المفتاح من aistudio.google.com/apikey وإن الخدمة مفعّلة عليه.");
+  }
   var body={contents:[{parts:parts}]};
   var force="";
   Object.assign(body,extra||{});
@@ -6519,7 +6526,7 @@ gCall=async function(parts,extra){
       if(st===401||st===403) throw e;                                          /* المفتاح نفسه */
       if(st===400&&/API key|API_KEY|invalid|expired/i.test(((e&&e.gmsg)||"")+((e&&e.gcode)||""))) throw e;
       if(st===404){ cool(m,7*24*3600*1000); saw404=true; continue }             /* مش متاح للمفتاح: نتخطاه أسبوع */
-      if(st===400){ cool(m,24*3600*1000); continue }
+      if(st===400){ if(/not supported|unsupported|not found|does not support|not available/i.test(String((e&&e.gmsg)||""))){ cool(m,24*3600*1000) } else throw e; continue }
       if(st===429){ cool(m,10*60*1000); if(tries>=2) throw e; continue }        /* حصة الموديل ده: نجرب غيره */
       if(st===500||st===502||st===503||st===504){ cool(m,10*60*1000); continue }
       if(st===-1) throw e;
@@ -6561,7 +6568,8 @@ if(typeof geminiRead==="function"&&typeof blobB64==="function"&&typeof parseJSON
     var parts=[{text:head+PG+(imgs.length>1?" هذه "+imgs.length+" صور لنفس الكتاب: ادمج كل ما تقرأه في سجل واحد.":"")}];
     for(var b of imgs){
       var small=await aiShrink(b);
-      parts.push({inline_data:{mime_type:"image/jpeg",data:await blobB64(small)}});
+      var mt=(small&&small.type&&/^image\//.test(small.type))?small.type:"image/jpeg";
+      parts.push({inline_data:{mime_type:mt,data:await blobB64(small)}});
     }
     var raw=await gCall(parts,{generationConfig:{responseMimeType:"application/json",temperature:0}});
     return parseJSON(raw);
@@ -6603,7 +6611,8 @@ if(typeof readPhoto==="function"){
             if(so&&so.d){
               dx("الرأي التاني ("+so.model+"): "+crit.map(function(k){return k+"="+(so.d[k]||"—")}).join(" · "));
               crit.forEach(function(k){
-                var a=String(out[k]||"").replace(/[^0-9Xx]/g,""), b=String(so.d[k]||"").replace(/[^0-9Xx]/g,"");
+                var a=String((typeof toAscii==="function"?toAscii(String(out[k]||"")):String(out[k]||""))).replace(/[^0-9Xx]/g,"");
+                var b=String((typeof toAscii==="function"?toAscii(String(so.d[k]||"")):String(so.d[k]||""))).replace(/[^0-9Xx]/g,"");
                 if(!a&&b){ out[k]=b; out["__"+k+"Second"]=1; window.GCONF[k]="second" }
                 else if(a&&b){ window.GCONF[k]=(a===b)?"agree":"differ"; if(a!==b) dx("اختلاف في "+k+": "+a+" / "+b) }
               });
@@ -6616,7 +6625,7 @@ if(typeof readPhoto==="function"){
             dx("محاولة تانية: شريط الترقيم الدولى أسفل الغلاف");
             var w2=await zoomAsk(t.blob,{x:0,y:0.58,w:1,h:0.42},2,
               'هذه قصّة من أسفل غلاف كتاب. اقرأ الترقيم الدولى (ISBN): الأرقام المطبوعة تحت خطوط الباركود أو في شريط ملون. اقرأها رقماً رقماً (13 رقم، ولو 12 اكتبهم كما هم). أعد JSON فقط: {"isbn":""}');
-            if(w2&&String(w2.isbn||"").trim()){ out.isbn=String(w2.isbn).replace(/[^0-9Xx]/g,""); out.__isbnZoom=1 }
+            if(w2&&String(w2.isbn||"").trim()){ out.isbn=String((typeof toAscii==="function"?toAscii(String(w2.isbn)):String(w2.isbn))).replace(/[^0-9Xx]/g,""); out.__isbnZoom=1 }
           }catch(e){ dx("قصّة الترقيم الدولى فشلت: "+((e&&e.gmsg)||(e&&e.message)||e)) }
         }
       }catch(e){}
@@ -6698,7 +6707,7 @@ function cropPart(b,rect,scale){
 /* محاولة تانية موجّهة على منطقة معيّنة (الختم أو شريط الترقيم الدولى) */
 async function zoomAsk(blob,rect,scale,text){
   var c=await cropPart(blob,rect,scale);
-  var parts=[{text:text},{inline_data:{mime_type:"image/jpeg",data:await blobB64(c)}}];
+  var parts=[{text:text},{inline_data:{mime_type:(c&&c.type&&/^image\//.test(c.type))?c.type:"image/jpeg",data:await blobB64(c)}}];
   var raw=await gCall(parts,{generationConfig:{responseMimeType:"application/json",temperature:0},__att:25000});
   return parseJSON(raw);
 }
@@ -6712,7 +6721,7 @@ async function secondOpinion(t,primary){
   if(!alt) return null;
   var head=(typeof READ_PROMPT==="string"?READ_PROMPT:"")+PG+" أعد JSON فقط.";
   var parts=[{text:head}];
-  for(var n of [t.blob,t.blob2]) if(n) parts.push({inline_data:{mime_type:"image/jpeg",data:await blobB64(await aiShrink(n))}});
+  for(var n of [t.blob,t.blob2]) if(n){ var sm=await aiShrink(n); parts.push({inline_data:{mime_type:(sm&&sm.type&&/^image\//.test(sm.type))?sm.type:"image/jpeg",data:await blobB64(sm)}}); }
   var raw=await gCall(parts,{generationConfig:{responseMimeType:"application/json",temperature:0},__model:alt,__att:30000});
   return {model:alt,d:parseJSON(raw)};
 }
