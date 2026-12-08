@@ -6700,6 +6700,21 @@ function renderBadges(){
       var old=holder.querySelectorAll(".gsrc"); for(var i=0;i<old.length;i++) old[i].remove();
       var v=String(el.value||"").trim();
       var pv=(window.GPROV&&window.GPROV.f&&window.GPROV.f[k])||null;
+      if(!v&&pv&&pv.how==="differ"){
+        var dvals=(pv.val?String(pv.val).split(" / "):[]).concat(pv.alt?String(pv.alt).split(" / "):[]).filter(Boolean);
+        var dbox=mkTag("القراءتين اختلفوا: "+dvals.join(" / ")+" — مفيش اختيار تلقائي","#912b22");
+        if((k==="general"||k==="special")&&dvals.length){
+          dvals.forEach(function(vv){
+            var bb=document.createElement("button"); bb.type="button"; bb.className="sec"; bb.style.cssText="font-size:11px;padding:1px 8px;margin:0 3px";
+            bb.textContent="استخدم "+vv; bb.onclick=function(){ try{ setField(ar,vv,true) }catch(e){}; try{ window.GPROV.f[k]={how:"manual",val:vv,alt:"",src:""} }catch(e){}; renderBadges() };
+            dbox.appendChild(bb);
+          });
+        }else{
+          var hint=document.createElement("span"); hint.style.cssText="font-size:11px;margin:0 6px"; hint.textContent="(اكتبه من الكتاب)"; dbox.appendChild(hint);
+        }
+        holder.appendChild(dbox);
+        return;
+      }
       if(!v){
         /* مفيش قيمة: نعرض الاقتراح بس، وميتكتبش غير بضغطة */
         if(pv&&pv.how==="sugg"&&(pv.val||pv.alt)){
