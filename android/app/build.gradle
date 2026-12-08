@@ -1,0 +1,15 @@
+plugins { id 'com.android.application' }
+android {
+  namespace 'com.jard.books'
+  compileSdk 36
+  defaultConfig { applicationId 'com.jard.books'; minSdk 29; targetSdk 36; versionCode 92; versionName '1.92' }
+  flavorDimensions 'lib'
+  productFlavors {
+    lib1 { dimension 'lib' }
+    lib2 { dimension 'lib'; applicationId 'com.jard.books2' }
+  }
+  signingConfigs { rel { storeFile file(System.getenv('FEHRAS_KEYSTORE') ?: '/downloads/tc/jard.keystore'); storePassword 'REPLACE_ME'; keyAlias 'jard'; keyPassword 'REPLACE_ME' } }
+  buildTypes { release { minifyEnabled true; shrinkResources true; proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'; signingConfig signingConfigs.rel } }
+  compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+dependencies { implementation 'androidx.webkit:webkit:1.10.0' }

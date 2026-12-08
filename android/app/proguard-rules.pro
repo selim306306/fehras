@@ -1,0 +1,6 @@
+-keepattributes *Annotation*,JavascriptInterface,InnerClasses,EnclosingMethod,Signature
+-keepclassmembers class * { @android.webkit.JavascriptInterface <methods>; }
+-keep class com.jard.books.MainActivity { *; }
+-keep class com.jard.books.MainActivity$* { *; }
+-keep class androidx.core.content.FileProvider { *; }
+-dontwarn **
