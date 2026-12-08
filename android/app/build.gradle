@@ -2,7 +2,7 @@ plugins { id 'com.android.application' }
 android {
   namespace 'com.jard.books'
   compileSdk 36
-  defaultConfig { applicationId 'com.jard.books'; minSdk 29; targetSdk 36; versionCode 92; versionName '1.92' }
+  defaultConfig { applicationId 'com.jard.books'; minSdk 29; targetSdk 36; versionCode 94; versionName '1.94' }
   flavorDimensions 'lib'
   productFlavors {
     lib1 { dimension 'lib' }
