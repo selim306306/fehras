@@ -15,7 +15,7 @@
 import json, re, sys, os
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-HTML = ['3-3-fehras-pc.html', '4-fehras-pc2.html']
+HTML = ['3-3-fehras-pc.html']  # 4-fehras-pc2.html بقى ملف تحويل صغير لـ 3-3-fehras-pc.html?lib=2
 SW, VJ = '1-fehras-sw.js', 'version.json'
 V39 = re.compile(r'code:(\d+),ver:"([\d.]+)"')
 
