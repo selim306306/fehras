@@ -27,6 +27,7 @@ import android.net.*;
 public class MainActivity extends Activity {
   WebView web;
   ValueCallback<Uri[]> pending;
+  ValueCallback<Uri[]> camPending;
   Uri camUri;
   Uri[] collectUris(int res, Intent data) {
     java.util.LinkedHashSet<Uri> set = new java.util.LinkedHashSet<>();
@@ -92,9 +93,9 @@ public class MainActivity extends Activity {
   void openCam(ValueCallback<Uri[]> cb) {
     try {
       if (checkSelfPermission(android.Manifest.permission.CAMERA) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
-        if (pending == cb) pending = null; cb.onReceiveValue(null);
+        camPending = cb;
         requestPermissions(new String[]{android.Manifest.permission.CAMERA}, 90);
-        android.widget.Toast.makeText(MainActivity.this, "اسمح بإذن الكاميرا ثم اضغط مرة تانية", android.widget.Toast.LENGTH_LONG).show();
+        android.widget.Toast.makeText(MainActivity.this, "اسمح بالكاميرا — هتفتح لوحدها بعد الإذن", android.widget.Toast.LENGTH_LONG).show();
         return;
       }
       File dir = new File(getCacheDir(), "cam"); dir.mkdirs();
@@ -574,6 +575,20 @@ public class MainActivity extends Activity {
   }
   @Override public void onRequestPermissionsResult(int req, String[] perms, int[] grants) {
     super.onRequestPermissionsResult(req, perms, grants);
+    if (req == 90) {
+      boolean okc = grants.length > 0 && grants[0] == android.content.pm.PackageManager.PERMISSION_GRANTED;
+      final ValueCallback<Uri[]> cb = camPending; camPending = null;
+      if (cb != null) {
+        if (okc) { openCam(cb); }
+        else {
+          if (pending == cb) pending = null;
+          cb.onReceiveValue(null);
+          jsLog("cam:permission-denied");
+          android.widget.Toast.makeText(MainActivity.this, "إذن الكاميرا مرفوض — اسمح به من إعدادات التطبيق", android.widget.Toast.LENGTH_LONG).show();
+        }
+      }
+      return;
+    }
     if (req == 89) {
       boolean okc = grants.length > 0 && grants[0] == android.content.pm.PackageManager.PERMISSION_GRANTED;
       if (camReq != null) { try { if (okc) camReq.grant(new String[]{android.webkit.PermissionRequest.RESOURCE_VIDEO_CAPTURE}); else camReq.deny(); } catch (Exception e) {} camReq = null; }
