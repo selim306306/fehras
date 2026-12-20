@@ -792,6 +792,7 @@ html.dk .v33av{filter:invert(1) hue-rotate(180deg)}
 <div><label>السلسلة</label><input id="f_السلسلة"></div><div style="grid-column:1/-1"><label>رؤوس الموضوعات (افصل بينها بـ ؛)</label><input id="f_رؤوس الموضوعات"></div>
 <div><label>العنوان الفرعي</label><input id="f_العنوان الفرعي"></div>
 </div>
+<div><label>المشاركون (مؤلفون مع / إشراف / ترجمة)</label><input id="f_المشاركون" autocomplete="off"></div>
 <div><label>التصنيف (القسم)</label><input id="f_التصنيف" autocomplete="off" list="kioSecList"></div>
 <div><label>الرف</label><input id="f_الرف" autocomplete="off"></div>
 <div><label>الدولاب</label><input id="f_الدولاب" autocomplete="off"></div>
@@ -6769,7 +6770,7 @@ window.v186wait=function(n){
 "use strict";
 var API="https://generativelanguage.googleapis.com/v1beta/models/";
 var SKIP="gskip", GOOD="gused";
-var BUDGET=240000;                 /* سقف قراءة الكتاب الواحد */
+var BUDGET=55000;                 /* سقف قراءة الكتاب الواحد */
 window.GMODEL="";                 /* الموديل اللي بنجرّبه دلوقتي */
 window.GDEAD=0;                   /* سقف زمني كلي للقراءة الحالية */
 window.GSELF={gcall:0,gread:0,rphoto:0,badge:0};
@@ -9731,4 +9732,902 @@ try{window.V100={barRender:barRender,barItems:barItems,cleanScan:cleanScan,evAll
 })();
 </script>
 
+<script>
+/* ===== v110a: صورة واحدة = سجل كامل — سياق مكتبة المدرسة، صورة أصغر، إعادة محاولة، وتكميل تلقائي ===== */
+;(function () {
+  'use strict';
+  if (window.__v110a) return; window.__v110a = 1;
 
+  function L(k, d) { try { var v = LS.get(k); return v == null ? d : v; } catch (e) { return d; } }
+  function S(k, v) { try { LS.set(k, v); } catch (e) { } }
+  function dxm(m) { try { if (typeof dx === 'function') dx('v110: ' + m); } catch (e) { } }
+  function T(v) { return String(v == null ? '' : v).trim(); }
+
+  /* ---------- أمثلة من فهرس المدرسة نفسها ---------- */
+  function few() {
+    try {
+      var bs = (typeof books !== 'undefined' ? books : []) || [];
+      var ok = bs.filter(function (b) {
+        var v = (b && b.v) || {};
+        return T(v['اسم الكتاب']) && (T(v['المؤلف']) || T(v['دار النشر']));
+      });
+      if (ok.length < 2) return '';
+      var pick = ok.slice(-3);
+      var lines = pick.map(function (b) {
+        var v = b.v, sj = T(v['رؤوس الموضوعات']).split(/[؛;،]/)[0];
+        return '{"title":' + JSON.stringify(T(v['اسم الكتاب'])) +
+          ',"author":' + JSON.stringify(T(v['المؤلف'])) +
+          ',"publisher":' + JSON.stringify(T(v['دار النشر'])) +
+          ',"year":' + JSON.stringify(T(v['سنة النشر'])) +
+          ',"subjects":[' + JSON.stringify(T(sj)) + ']' +
+          ',"dewey":' + JSON.stringify(T(v['الرقم الخاص'])) +
+          ',"section":' + JSON.stringify(T(v['التصنيف'])) + '}';
+      }).join('\n');
+      return '\n\nأمثلة مسجّلة في فهرس مدرستنا — نفس الشكل ونفس أسلوب الكتابة العربية المطلوب:\n' + lines + '\n';
+    } catch (e) { return ''; }
+  }
+  window.v110few = few;
+
+  /* ---------- أدوات صورة ---------- */
+  function loadImg(blob) {
+    return new Promise(function (res, rej) {
+      try {
+        var im = new Image(), u = URL.createObjectURL(blob);
+        im.onload = function () { URL.revokeObjectURL(u); res(im); };
+        im.onerror = function () { URL.revokeObjectURL(u); rej(new Error('img')); };
+        im.src = u;
+      } catch (e) { rej(e); }
+    });
+  }
+  function draw(im, w, h, ctx, ox, oy) {
+    ctx.fillStyle = '#fff'; ctx.fillRect(ox, oy, w, h);
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(im, ox, oy, w, h);
+  }
+  function toBlob(cv, q) {
+    return new Promise(function (res) { try { cv.toBlob(function (b) { res(b); }, 'image/jpeg', q); } catch (e) { res(null); } });
+  }
+  /* صورة واحدة مضغوطة: أقصى ضلع maxSide */
+  async function shrink(blob, maxSide, q) {
+    try {
+      var im = await loadImg(blob), w = im.naturalWidth, h = im.naturalHeight, mx = Math.max(w, h);
+      if (!mx) return blob;
+      var k = Math.min(1, maxSide / mx), cw = Math.round(w * k), ch = Math.round(h * k);
+      var cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
+      draw(im, cw, ch, cv.getContext('2d'), 0, 0);
+      var out = await toBlob(cv, q);
+      if (out && out.size < blob.size) { dxm('صورة ' + blob.size + ' → ' + out.size); return out; }
+      return blob;
+    } catch (e) { return blob; }
+  }
+  /* صورتان (غلاف + ختم) في صورة واحدة → طلب واحد */
+  async function stitch(blobs, maxSide, q) {
+    try {
+      var ims = [];
+      for (var i = 0; i < blobs.length; i++) ims.push(await loadImg(blobs[i]));
+      var half = Math.round(maxSide / 2);
+      var dims = ims.map(function (im) {
+        var w = im.naturalWidth || 1, h = im.naturalHeight || 1, k = Math.min(1, half / Math.max(w, h));
+        return { w: Math.max(1, Math.round(w * k)), h: Math.max(1, Math.round(h * k)) };
+      });
+      var H = Math.max.apply(null, dims.map(function (d) { return d.h; }));
+      var W = dims.reduce(function (a, d) { return a + d.w; }, 0);
+      var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+      var ctx = cv.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+      var x = 0;
+      for (var j = 0; j < ims.length; j++) { draw(ims[j], dims[j].w, dims[j].h, ctx, x, 0); x += dims[j].w; }
+      var out = await toBlob(cv, q);
+      return out || blobs[0];
+    } catch (e) { return blobs[0]; }
+  }
+  window.__v110prep = function (t, maxSide, q) {
+    return (async function () {
+      try {
+        if (t && t.blob && t.blob2) {
+          var one = await stitch([t.blob, t.blob2], maxSide * 2, q);
+          return { blob: one, blob2: null, diag: t.diag };
+        }
+        var src = (t && (t.blob || t.blob2)) || null;
+        if (!src) return t;
+        var small = await shrink(src, maxSide, q);
+        return { blob: small, blob2: null, diag: t.diag };
+      } catch (e) { return t; }
+    })();
+  };
+
+  /* ---------- تكميل تلقائي من المصادر الرسمية (بدون تخمين سنة) ---------- */
+  function race(p, ms) {
+    return Promise.race([p, new Promise(function (res) { setTimeout(function () { res(null); }, ms); })]);
+  }
+  async function fetchJson(url, ms) {
+    try {
+      var r = await race(xfetch(url), ms || 7000);
+      if (!r || !r.ok) return null;
+      return await r.json();
+    } catch (e) { return null; }
+  }
+  function has(d, k) { return !!(d && T(d[k])); }
+  function put(d, k, v) { if (!has(d, k) && T(v)) { d[k] = T(v); return 1; } return 0; }
+  function normT2(x) {
+    try { if (typeof normT === 'function') return normT(x); } catch (e) { }
+    return T(x).replace(/[إأآا]/g, 'ا').replace(/[ىي]/g, 'ي').replace(/ة/g, 'ه').replace(/\s+/g, '');
+  }
+  async function enrich(d) {
+    if (!d || typeof d !== 'object') return d;
+    var added = 0;
+    try {
+      var isbn = T(d.isbn).replace(/[^0-9Xx]/g, '');
+      if (isbn.length === 13 || isbn.length === 10) {
+        var gb = await fetchJson('https://www.googleapis.com/books/v1/volumes?q=isbn:' + isbn, 8000);
+        var v = gb && gb.items && gb.items[0] && gb.items[0].volumeInfo;
+        if (v) {
+          added += put(d, 'title', v.title);
+          added += put(d, 'subtitle', v.subtitle);
+          added += put(d, 'author', (v.authors || []).slice(0, 2).join('، '));
+          added += put(d, 'publisher', v.publisher);
+          added += put(d, 'year', (String(v.publishedDate || '').match(/\d{4}/) || [''])[0]);
+          added += put(d, 'pages', v.pageCount);
+          if (!has(d, 'subjects') && (v.categories || []).length) { d.subjects = v.categories.slice(0, 3); added++; }
+        }
+        var ol = await fetchJson('https://openlibrary.org/api/books?bibkeys=ISBN:' + isbn + '&format=json&jscmd=data', 6000);
+        var o = ol && ol['ISBN:' + isbn];
+        if (o) {
+          added += put(d, 'publisher', ((o.publishers || [])[0] || {}).name);
+          added += put(d, 'place', ((o.publish_places || [])[0] || {}).name);
+          added += put(d, 'year', (String(o.publish_date || '').match(/\d{4}/) || [''])[0]);
+          added += put(d, 'pages', o.number_of_pages);
+          if (!has(d, 'subjects') && (o.subjects || []).length) { d.subjects = o.subjects.slice(0, 3).map(function (s) { return s.name; }); added++; }
+        }
+      } else if (T(d.title)) {
+        var q = 'intitle:' + encodeURIComponent(T(d.title).slice(0, 40));
+        if (T(d.author)) q += '+inauthor:' + encodeURIComponent(T(d.author).slice(0, 24));
+        var g2 = await fetchJson('https://www.googleapis.com/books/v1/volumes?q=' + q + '&maxResults=5', 8000);
+        var items = (g2 && g2.items) || [];
+        var best = null;
+        for (var i = 0; i < items.length; i++) {
+          var vi = items[i].volumeInfo || {};
+          if (normT2(vi.title) === normT2(d.title)) { best = vi; break; }
+        }
+        if (best) {
+          added += put(d, 'subtitle', best.subtitle);
+          added += put(d, 'author', (best.authors || []).slice(0, 2).join('، '));
+          added += put(d, 'publisher', best.publisher);
+          added += put(d, 'year', (String(best.publishedDate || '').match(/\d{4}/) || [''])[0]);
+          added += put(d, 'pages', best.pageCount);
+          if (!has(d, 'subjects') && (best.categories || []).length) { d.subjects = best.categories.slice(0, 3); added++; }
+        }
+      }
+    } catch (e) { dxm('enrich: ' + (e && e.message)); }
+    if (added) { d.enriched = added; dxm('تكميل تلقائي: ' + added + ' خانة'); }
+    return d;
+  }
+  window.v110enrich = enrich;
+
+  /* ---------- المزوّد المجاني: صورة أصغر + صورة واحدة + محاولة تانية ---------- */
+  try {
+    var of = window.freeRead;
+    if (typeof of === 'function') {
+      window.freeRead = async function (t, prompt) {
+        var t2 = t;
+        try { t2 = await window.__v110prep(t, 1100, 0.72); } catch (e) { t2 = t; }
+        var p2 = (prompt || '') + few();
+        try {
+          var d = await of(t2, p2);
+          return await enrich(d);
+        } catch (e1) {
+          var weak = e1 && (e1.status === -1 || e1.status === 0 || e1.timeout);
+          if (weak) {
+            try {
+              var tiny = await window.__v110prep(t, 760, 0.6);
+              var d2 = await of(tiny, p2);
+              dxm('نجحت المحاولة التانية بصورة أصغر');
+              return await enrich(d2);
+            } catch (e2) {
+              try {
+                e2.gmsg = 'النت ضعيف والخدمة المجانية ما ردّتش في الوقت. جرّب: قرّب الموبايل من الشبكة أو من الراوتر، أو صوّر الغلاف لوحده بدل صورتين، وأعد المحاولة — الصورة اتصغّرت تلقائي قبل الإرسال.';
+              } catch (x) { }
+              throw e2;
+            }
+          }
+          throw e1;
+        }
+      };
+    }
+  } catch (e) { dxm('freeRead wrap: ' + e); }
+
+  /* ---------- Gemini: نفس سياق المكتبة + نفس التكميل ---------- */
+  try {
+    var og = window.geminiRead;
+    if (typeof og === 'function') {
+      window.geminiRead = async function (t, p) {
+        var d = await og(t, (p || '') + few());
+        return await enrich(d);
+      };
+    }
+  } catch (e) { dxm('geminiRead wrap: ' + e); }
+
+  /* ---------- السنة تفضل محمية، لكن الملخص ميتشالش ---------- */
+  try {
+    var oguard = window.freeYearGuard;
+    if (typeof oguard === 'function') {
+      window.freeYearGuard = function (d) {
+        var sm = d && d.summary;
+        var out = oguard(d) || d;
+        try {
+          if (sm && out && !T(out.summary)) {
+            var clean = String(sm).replace(/\b(1[5-9]\d\d|20\d\d)\b/g, '').replace(/\s{2,}/g, ' ').replace(/\s+([،.؛])/g, '$1').trim();
+            if (clean.length > 12) { out.summary = clean; dxm('الملخص اتحفظ بعد شيل السنة'); }
+          }
+        } catch (e) { }
+        return out;
+      };
+    }
+  } catch (e) { dxm('guard wrap: ' + e); }
+
+  /* ---------- applyDraft: القسم + المشاركون + اشتقاق القسم من ديوي ---------- */
+  try {
+    var oa = window.applyDraft;
+    if (typeof oa === 'function') {
+      window.applyDraft = function (t) {
+        var extra = 0;
+        try {
+          var el = document.getElementById('f_المشاركون');
+          if (el && !T(el.value) && T(t && t.participants)) { el.value = T(t.participants); el.classList.add('sg'); extra++; }
+          var sec = T(t && t.section);
+          if (!sec) {
+            var dw = T(t && (t.dewey || t.special));
+            if (/^\d/.test(dw) && typeof V108D !== 'undefined') {
+              var k = dw[0];
+              if (V108D[k]) sec = V108D[k];
+            }
+          }
+          var sel = document.getElementById('f_التصنيف');
+          if (sel && !T(sel.value) && sec) { setField('التصنيف', sec, true); extra++; }
+        } catch (e) { }
+        var n = oa(t) || 0;
+        return !!n || extra > 0;
+      };
+    }
+  } catch (e) { dxm('applyDraft wrap: ' + e); }
+
+  dxm('v110a جاهز');
+})();
+
+</script>
+
+<script>
+/* ===== v110b: خمس أدوات — فهرسة بالعنوان، مطوية/إذاعة، خدمة مرجعية، سلة الفسحة، حجز القاعة ===== */
+;(function () {
+  'use strict';
+  if (window.__v110b) return; window.__v110b = 1;
+
+  function T(v) { return String(v == null ? '' : v).trim(); }
+  function E(v) { return T(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function L(k, d) { try { var v = LS.get(k); return v == null ? d : v; } catch (e) { return d; } }
+  function S(k, v) { try { LS.set(k, v); return true; } catch (e) { return false; } }
+  function J(k, d) { try { var v = JSON.parse(L(k, '')); return v == null ? d : v; } catch (e) { return d; } }
+  function today() { try { return todayStr(); } catch (e) { return new Date().toISOString().slice(0, 10); } }
+  function fd(ds) { try { return fmtD(ds); } catch (e) { return ds; } }
+  function toast2(m) { try { toast(m); } catch (e) { } }
+  function msg(id, t, kind) {
+    var el = document.getElementById(id); if (!el) return;
+    el.textContent = t || '';
+    el.style.display = t ? 'block' : 'none';
+    el.style.background = kind === 'bad' ? '#fdecea' : kind === 'ok' ? '#eaf6ef' : '#eef4fa';
+    el.style.color = kind === 'bad' ? '#7a1c10' : kind === 'ok' ? '#14452f' : '#22384f';
+  }
+  var TH = 'style="border:1px solid #d7dee8;padding:6px;background:#f1f5f9"';
+  var TD = 'style="border:1px solid #d7dee8;padding:6px"';
+  function tableHtml(head, rows) {
+    var h = '<table style="width:100%;border-collapse:collapse;font-size:14px"><thead><tr>';
+    head.forEach(function (x) { h += '<th ' + TH + '>' + x + '</th>'; });
+    h += '</tr></thead><tbody>';
+    rows.forEach(function (r) {
+      h += '<tr>';
+      r.forEach(function (c) { h += '<td ' + TD + '>' + c + '</td>'; });
+      h += '</tr>';
+    });
+    return h + '</tbody></table>';
+  }
+  function btn(label, id, extra) { return '<button type="button" class="sec" id="' + id + '" ' + (extra || '') + '>' + label + '</button>'; }
+
+  /* ======================= ١) الخدمة المرجعية ======================= */
+  function refData() { var a = J('v110ref', []); return Array.isArray(a) ? a : []; }
+  function refSave(a) { S('v110ref', JSON.stringify(a.slice(-2000))); }
+  function refRender() {
+    var a = refData(), box = document.getElementById('v110r_tbl'); if (!box) return;
+    var now = today().slice(0, 7);
+    var month = a.filter(function (x) { return String(x.d || '').slice(0, 7) === now; }).length;
+    var srcs = {};
+    a.forEach(function (x) { var s = T(x.s); if (s) srcs[s] = 1; });
+    var st = document.getElementById('v110r_st');
+    if (st) st.textContent = 'إجمالي الأسئلة: ' + a.length + ' · الشهر ده: ' + month + ' · مصادر مختلفة: ' + Object.keys(srcs).length;
+    if (!a.length) { box.innerHTML = '<div style="padding:8px;color:#666">مفيش أسئلة مسجلة لسه. أول سؤال تكتبه هنا يتحفظ على الجهاز.</div>'; return; }
+    var rows = a.slice().reverse().slice(0, 60).map(function (x, i) {
+      var idx = a.length - 1 - i;
+      return [E(fd(x.d)), E(x.q), E(x.a), E(x.s || '—'), E(x.w || '—'), '<button type="button" class="sec" data-refdel="' + idx + '">حذف</button>'];
+    });
+    box.innerHTML = tableHtml(['التاريخ', 'السؤال', 'الجواب', 'المصدر', 'اللي سأل', ''], rows);
+    box.querySelectorAll('[data-refdel]').forEach(function (b) {
+      b.onclick = function () {
+        var a2 = refData(); a2.splice(+b.dataset.refdel, 1); refSave(a2); refRender();
+      };
+    });
+  }
+  function refAdd() {
+    var q = T((document.getElementById('v110r_q') || {}).value);
+    var a = T((document.getElementById('v110r_a') || {}).value);
+    var s = T((document.getElementById('v110r_s') || {}).value);
+    var w = T((document.getElementById('v110r_w') || {}).value);
+    if (!q) return msg('v110r_msg', 'اكتب السؤال الأول.', 'bad');
+    if (!a) return msg('v110r_msg', 'اكتب الجواب — السؤال من غير جواب مش هيفيد حد.', 'bad');
+    var arr = refData();
+    arr.push({ q: q, a: a, s: s, w: w, d: today(), ts: Date.now() });
+    refSave(arr);
+    ['v110r_q', 'v110r_a', 'v110r_s', 'v110r_w'].forEach(function (id) { var el = document.getElementById(id); if (el) el.value = ''; });
+    msg('v110r_msg', 'اتسجل. الخدمة المرجعية بتحفظ كل سؤال وجواب ومصدره.', 'ok');
+    refRender();
+  }
+  function refPrint() {
+    var a = refData();
+    var rows = a.slice().reverse().map(function (x) { return [E(fd(x.d)), E(x.q), E(x.a), E(x.s || '—'), E(x.w || '—')]; });
+    var html = (typeof pHead === 'function' ? pHead('سجل الخدمة المرجعية') : '') +
+      '<div class="ph"><span>عدد الأسئلة: ' + a.length + '</span><span>حتى ' + fd(today()) + '</span></div>' +
+      (a.length ? tableHtml(['التاريخ', 'السؤال', 'الجواب', 'المصدر', 'اللي سأل'], rows) : '<p>مفيش أسئلة مسجلة.</p>');
+    try { printDoc('سجل الخدمة المرجعية', html); } catch (e) { toast2('تعذرت الطباعة'); }
+  }
+
+  /* ======================= ٢) سلة الفسحة ======================= */
+  function cantData() { var o = J('v110cant', null); if (!o || typeof o !== 'object') o = { items: {}, moves: [] }; o.items = o.items || {}; o.moves = o.moves || []; return o; }
+  function cantSave(o) { S('v110cant', JSON.stringify(o)); }
+  function cantRender() {
+    var o = cantData(), box = document.getElementById('v110r_cant'); if (!box) return;
+    var names = Object.keys(o.items);
+    var dl = document.getElementById('v110c_list');
+    if (dl) dl.innerHTML = names.map(function (n) { return '<option value="' + E(n) + '">'; }).join('');
+    if (!names.length) { box.innerHTML = '<div style="padding:8px;color:#666">مفيش أصناف لسه. سجّل أول حركة (وارد أو صادر) والصنف يتضاف لوحده.</div>'; return; }
+    var rows = names.sort(function (a, b) { return a.localeCompare(b, 'ar'); }).map(function (n) {
+      var it = o.items[n] || { in: 0, out: 0, last: '' };
+      var bal = (+it.in || 0) - (+it.out || 0);
+      return [E(n), +it.in || 0, +it.out || 0, '<b style="color:' + (bal > 0 ? '#0f766e' : bal < 0 ? '#a30000' : '#334155') + '">' + bal + '</b>', E(fd(it.last)), '<button type="button" class="sec" data-cantdel="' + E(n) + '">حذف</button>'];
+    });
+    box.innerHTML = tableHtml(['الصنف', 'وارد', 'صادر', 'الرصيد', 'آخر حركة', ''], rows);
+    box.querySelectorAll('[data-cantdel]').forEach(function (b) {
+      b.onclick = function () { var o2 = cantData(); delete o2.items[b.dataset.cantdel]; cantSave(o2); cantRender(); };
+    });
+  }
+  function cantAdd() {
+    var n = T((document.getElementById('v110c_n') || {}).value);
+    var q = parseInt(T((document.getElementById('v110c_q') || {}).value), 10);
+    var k = T((document.getElementById('v110c_k') || {}).value) || 'وارد';
+    if (!n) return msg('v110c_msg', 'اكتب اسم الصنف.', 'bad');
+    if (!(q > 0)) return msg('v110c_msg', 'الكمية لازم رقم أكبر من صفر.', 'bad');
+    var o = cantData();
+    var it = o.items[n] || { in: 0, out: 0, last: '' };
+    if (k === 'صادر') {
+      var bal = (+it.in || 0) - (+it.out || 0);
+      if (q > bal) return msg('v110c_msg', 'الرصيد الحالي من «' + n + '» ' + bal + ' بس، مش ينفع تصرف ' + q + '. سجّل وارد الأول.', 'bad');
+      it.out = (+it.out || 0) + q;
+    } else {
+      it.in = (+it.in || 0) + q;
+    }
+    it.last = today();
+    o.items[n] = it;
+    o.moves.push({ n: n, q: q, k: k, d: today(), ts: Date.now() });
+    if (o.moves.length > 3000) o.moves = o.moves.slice(-3000);
+    cantSave(o);
+    var qe = document.getElementById('v110c_q'); if (qe) qe.value = '';
+    msg('v110c_msg', 'اتسجل: ' + k + ' ' + q + ' من «' + n + '».', 'ok');
+    cantRender();
+  }
+  function cantPrint() {
+    var o = cantData(), names = Object.keys(o.items).sort(function (a, b) { return a.localeCompare(b, 'ar'); });
+    var rows = names.map(function (n) {
+      var it = o.items[n] || {};
+      return [E(n), +it.in || 0, +it.out || 0, (+it.in || 0) - (+it.out || 0)];
+    });
+    var mv = o.moves.filter(function (m) { return String(m.d || '').slice(0, 7) === today().slice(0, 7); });
+    var mrows = mv.map(function (m) { return [E(fd(m.d)), E(m.n), E(m.k), m.q]; });
+    var html = (typeof pHead === 'function' ? pHead('تقرير سلة الفسحة') : '') +
+      '<div class="ph"><span>الشهر: ' + today().slice(0, 7) + '</span><span>عدد الحركات: ' + mv.length + '</span></div>' +
+      (rows.length ? tableHtml(['الصنف', 'وارد', 'صادر', 'الرصيد'], rows) : '<p>مفيش أصناف.</p>') +
+      '<h3 style="margin:12px 0 4px">حركات الشهر</h3>' +
+      (mrows.length ? tableHtml(['التاريخ', 'الصنف', 'الحركة', 'الكمية'], mrows) : '<p>مفيش حركات الشهر ده.</p>');
+    try { printDoc('تقرير سلة الفسحة', html); } catch (e) { toast2('تعذرت الطباعة'); }
+  }
+
+  /* ======================= ٣) حجز القاعة ======================= */
+  function roomData() { var a = J('v110room', []); return Array.isArray(a) ? a : []; }
+  function roomSave(a) { S('v110room', JSON.stringify(a.slice(-2000))); }
+  function roomRender() {
+    var a = roomData(), box = document.getElementById('v110r_room'); if (!box) return;
+    var t = today();
+    var up = a.filter(function (x) { return String(x.d || '') >= t; }).sort(function (x, y) { return (x.d + String(x.p).padStart(2, '0')).localeCompare(y.d + String(y.p).padStart(2, '0')); });
+    if (!up.length) { box.innerHTML = '<div style="padding:8px;color:#666">مفيش حجوزات جاية.</div>'; return; }
+    var rows = up.map(function (x) {
+      var i = a.indexOf(x);
+      return [E(fd(x.d)), 'الحصة ' + E(x.p), E(x.cls || '—'), E(x.why || '—'), '<button type="button" class="sec" data-roomdel="' + i + '">إلغاء</button>'];
+    });
+    box.innerHTML = tableHtml(['اليوم', 'الحصة', 'الصف', 'الغرض', ''], rows);
+    box.querySelectorAll('[data-roomdel]').forEach(function (b) {
+      b.onclick = function () { var a2 = roomData(); a2.splice(+b.dataset.roomdel, 1); roomSave(a2); roomRender(); };
+    });
+  }
+  function roomAdd() {
+    var d = T((document.getElementById('v110m_d') || {}).value) || today();
+    var p = parseInt(T((document.getElementById('v110m_p') || {}).value), 10) || 1;
+    var cls = T((document.getElementById('v110m_cls') || {}).value);
+    var why = T((document.getElementById('v110m_why') || {}).value);
+    var a = roomData();
+    var clash = a.filter(function (x) { return x.d === d && +x.p === p; })[0];
+    if (clash) return msg('v110m_msg', 'القاعة محجوزة في اليوم ده الحصة ' + p + ' لـ«' + (clash.cls || 'حد') + '» — ' + (clash.why || 'بدون غرض مكتوب') + '. اختار حصة تانية أو الغِ الحجز القديم الأول.', 'bad');
+    a.push({ d: d, p: p, cls: cls, why: why, ts: Date.now() });
+    roomSave(a);
+    msg('v110m_msg', 'اتحجز: ' + fd(d) + ' الحصة ' + p + (cls ? ' لـ' + cls : '') + '.', 'ok');
+    roomRender();
+  }
+  function roomPrint() {
+    var a = roomData(), t = today();
+    var up = a.filter(function (x) { return String(x.d || '') >= t; });
+    var rows = up.map(function (x) { return [E(fd(x.d)), 'الحصة ' + E(x.p), E(x.cls || '—'), E(x.why || '—')]; });
+    var html = (typeof pHead === 'function' ? pHead('حجوزات قاعة المكتبة') : '') +
+      '<div class="ph"><span>من ' + fd(t) + '</span><span>عدد الحجوزات: ' + up.length + '</span></div>' +
+      (rows.length ? tableHtml(['اليوم', 'الحصة', 'الصف', 'الغرض'], rows) : '<p>مفيش حجوزات.</p>');
+    try { printDoc('حجوزات قاعة المكتبة', html); } catch (e) { toast2('تعذرت الطباعة'); }
+  }
+
+  /* ======================= ٤) مطوية / إذاعة ======================= */
+  function findBook(title) {
+    try {
+      var t = String(title || '').trim(); if (!t) return null;
+      var bs = (typeof books !== 'undefined' ? books : []) || [];
+      var nt = (typeof normT === 'function' ? normT(t) : t);
+      var exact = bs.filter(function (b) { return (typeof normT === 'function' ? normT(b.v['اسم الكتاب']) : b.v['اسم الكتاب']) === nt; })[0];
+      if (exact) return exact;
+      return bs.filter(function (b) { return (typeof normT === 'function' ? normT(b.v['اسم الكتاب']) : b.v['اسم الكتاب']).indexOf(nt) >= 0; })[0] || null;
+    } catch (e) { return null; }
+  }
+  function flyPrint() {
+    var title = T((document.getElementById('v110f_t') || {}).value);
+    var kind = T((document.getElementById('v110f_k') || {}).value) || 'مطوية';
+    var note = T((document.getElementById('v110f_n') || {}).value);
+    if (!title) return msg('v110f_msg', 'اكتب عنوان الكتاب الأول.', 'bad');
+    var b = findBook(title), v = (b && b.v) || {};
+    var name = T(v['اسم الكتاب']) || title;
+    var auth = T(v['المؤلف']), pub = T(v['دار النشر']), yr = T(v['سنة النشر']);
+    var subs = T(v['رؤوس الموضوعات']).split(/[؛;،]/).map(function (x) { return T(x); }).filter(Boolean);
+    var summ = T(v['الملخص']);
+    var gen = T(v['الرقم العام']), shelf = T(v['الرف']), cab = T(v['الدولاب']);
+    var where = [gen ? 'الرقم العام: ' + gen : '', shelf ? 'الرف: ' + shelf : '', cab ? 'الدولاب: ' + cab : ''].filter(Boolean).join(' · ');
+    var head = (typeof pHead === 'function' ? pHead(kind + ' — ' + name) : '<h1>' + E(name) + '</h1>');
+    var html;
+    if (kind === 'إذاعة') {
+      var lines = [];
+      lines.push('<p><b>بسم الله الرحمن الرحيم</b></p>');
+      lines.push('<p>السلام عليكم ورحمة الله وبركاته. جماعة المكتبة بتقدّم لكم إذاعة النهاردة عن كتاب <b>«' + E(name) + '»</b>' + (auth ? ' للكاتب <b>' + E(auth) + '</b>' : '') + '.</p>');
+      lines.push('<p>الكتاب ده ' + (subs.length ? 'بيتكلم عن ' + E(subs.join(' و')) : 'من الكتب اللي تستاهل تقراها') + (pub ? '، ونشرته ' + E(pub) : '') + (yr ? ' سنة ' + E(yr) : '') + '.</p>');
+      lines.push('<p>' + (summ ? E(summ) : 'الكتاب بيقدّم معلومات مفيدة بأسلوب سهل، ويفتح باب الأسئلة والمناقشة.') + '</p>');
+      lines.push('<p>عايزين نعرف رأيكم: إيه اللي لفت نظركم في الكتاب؟ مستنيينكم في المكتبة، والكتاب موجود ' + (where ? '(' + E(where) + ')' : 'على الرف') + '.</p>');
+      if (note) lines.push('<p>' + E(note) + '</p>');
+      lines.push('<p>وفي الآخر: القراية عادة، وخير جليس في الزمان كتاب. شكراً لاستماعكم، والسلام عليكم ورحمة الله وبركاته.</p>');
+      html = head + '<div style="font-size:15px;line-height:2">' + lines.join('') + '</div>' +
+        '<div class="sig"><span>إعداد: ' + E((function () { try { return school().lib || ''; } catch (e) { return ''; } })()) + '</span><span>التاريخ: ' + fd(today()) + '</span></div>';
+    } else {
+      var why = subs.length ? subs.slice(0, 3).map(function (s) { return '<li>' + E(s) + '</li>'; }).join('') : '<li>معلومات مبسطة عن الموضوع</li><li>أسلوب سهل يناسب المرحلة</li>';
+      html = head +
+        '<div style="text-align:center;margin:6px 0 12px"><div style="font-size:26px;font-weight:800">' + E(name) + '</div>' +
+        (auth ? '<div style="font-size:16px;margin-top:4px">' + E(auth) + '</div>' : '') +
+        (pub || yr ? '<div style="font-size:14px;color:#334155;margin-top:2px">' + E([pub, yr].filter(Boolean).join(' — ')) + '</div>' : '') + '</div>' +
+        (summ ? '<p style="font-size:16px;line-height:2">' + E(summ) + '</p>' : '<p style="font-size:16px;line-height:2">كتاب من كتب مكتبتنا، بيقدّم معلومات مفيدة في ' + E(subs.join(' و') || 'موضوعه') + '.</p>') +
+        '<h3 style="margin:10px 0 4px">ليه تقرأ الكتاب ده؟</h3><ul style="font-size:15px;line-height:1.9">' + why + '</ul>' +
+        (note ? '<p style="font-size:15px">' + E(note) + '</p>' : '') +
+        '<div style="margin-top:14px;font-size:15px;background:#f1f5f9;border:1px solid #d7dee8;border-radius:10px;padding:10px">' +
+        '<b>هتلاقيه في المكتبة</b>' + (where ? ' — ' + E(where) : '') + '</div>' +
+        '<div class="sig"><span>أمين المكتبة</span><span>' + fd(today()) + '</span></div>';
+    }
+    try { printDoc(kind + ' — ' + name, html); msg('v110f_msg', 'اتجهزت ' + kind + ' على A4. لو الطباعة اتلغت، اضغط تاني.', 'ok'); }
+    catch (e) { msg('v110f_msg', 'تعذرت الطباعة من الجهاز ده.', 'bad'); }
+  }
+
+  /* ======================= ٥) الفهرسة بكتابة العنوان ======================= */
+  function addBoxHtml() {
+    return '<section id="v110tbox" style="border:1px solid #d7dee8;border-radius:12px;padding:10px;margin-bottom:10px">' +
+      '<h2 style="margin:0 0 6px">فهرسة بكتابة العنوان بس</h2>' +
+      '<div style="font-size:14px;color:#555;margin-bottom:6px">للكتب المقطوعة الغلاف أو اللي من غير باركود: اكتب اسم الكتاب (أو جزء منه) ونجيب بياناته من المصادر المجانية، وتفضل اقتراحات تراجعها قبل الحفظ.</div>' +
+      '<div style="display:flex;gap:6px;flex-wrap:wrap"><input id="v110t_q" placeholder="اسم الكتاب أو جزء منه" style="flex:1;min-width:180px;padding:10px" autocomplete="off">' +
+      btn('دوّر بالعنوان', 'v110t_go') + btn('اقترح من العنوان', 'v110t_sug') + '</div>' +
+      '<div id="v110t_st" style="display:none;font-size:14px;padding:8px;border-radius:8px;margin-top:6px"></div>' +
+      '<div id="v110t_res" style="margin-top:6px"></div></section>';
+  }
+  function addResult(title, author, year, pub, onFill, cover) {
+    var d = document.createElement('div');
+    d.style.cssText = 'border:1px solid #d7dee8;border-radius:10px;padding:8px;margin:6px 0;font-size:14px';
+    d.innerHTML = '<div><b>' + E(title) + '</b></div><div style="color:#555">' + E([author, pub, year].filter(Boolean).join(' — ')) + '</div>';
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'sec'; b.textContent = 'املأ الخانات دي';
+    b.onclick = function () { onFill(cover); };
+    d.appendChild(b);
+    return d;
+  }
+  function fillFrom(obj) {
+    var map = { 'اسم الكتاب': obj.title, 'العنوان الفرعي': obj.sub, 'المؤلف': obj.author, 'دار النشر': obj.pub, 'سنة النشر': obj.year, 'عدد الصفحات': obj.pages, 'مكان النشر': obj.place, 'رؤوس الموضوعات': obj.subjects };
+    var n = 0;
+    Object.keys(map).forEach(function (k) {
+      var v = T(map[k]); if (!v) return;
+      var el = document.getElementById('f_' + k);
+      if (!el) return;
+      if (T(el.value)) return;
+      try { setField(k, v, true); n++; } catch (e) { }
+    });
+    try { if (typeof formDirty !== 'undefined') formDirty = true; } catch (e) { }
+    return n;
+  }
+  async function coverSet(url) {
+    try {
+      if (!url) return false;
+      var r = await xfetch(url);
+      if (!r || !r.ok) return false;
+      var b = await r.blob();
+      if (!b || b.size < 1200) return false;
+      if (typeof imgData === 'function') {
+        var dt = await imgData(b, 420, 0.72);
+        if (dt) { try { covData = dt; covShow(); } catch (e) { } return true; }
+      }
+    } catch (e) { }
+    return false;
+  }
+  function localSuggest() {
+    var q = T((document.getElementById('v110t_q') || {}).value);
+    var n = 0;
+    try {
+      var tEl = document.getElementById('f_اسم الكتاب');
+      if (tEl && !T(tEl.value) && q) { setField('اسم الكتاب', q, true); n++; }
+      if (typeof v108subjSuggest === 'function') {
+        var sj = T(document.getElementById('f_رؤوس الموضوعات').value);
+        if (!sj) { v108subjSuggest(); n++; }
+      }
+      var sp = document.getElementById('f_الرقم الخاص');
+      if (sp && !T(sp.value) && typeof v190dewey === 'function') {
+        var dw = v190dewey([q, T(document.getElementById('f_اسم الكتاب').value)].join(' '));
+        if (dw) { setField('الرقم الخاص', dw, true); n++; }
+      }
+      var sec = document.getElementById('f_التصنيف');
+      if (sec && !T(sec.value) && typeof V108D !== 'undefined') {
+        var d0 = T(document.getElementById('f_الرقم الخاص').value)[0];
+        if (d0 && V108D[d0]) { setField('التصنيف', V108D[d0], true); n++; }
+      }
+    } catch (e) { }
+    msg('v110t_st', n ? 'املأت ' + n + ' خانة من العنوان نفسه (اقتراحات صفراء راجعها). لو عايز بيانات أكتر اكتب المؤلف أو صوّر الغلاف.' : 'مقدرتش أقترح حاجة من العنوان ده — اكتب المؤلف أو صوّر الغلاف.', n ? 'ok' : 'bad');
+  }
+  async function titleSearch() {
+    var q = T((document.getElementById('v110t_q') || {}).value);
+    var box = document.getElementById('v110t_res');
+    if (!q) return msg('v110t_st', 'اكتب اسم الكتاب الأول.', 'bad');
+    box.innerHTML = '';
+    msg('v110t_st', 'بدوّر…', '');
+    var found = 0;
+    // 1) موجود في مكتبتك؟
+    try {
+      var bs = (typeof books !== 'undefined' ? books : []) || [];
+      var nt = (typeof normT === 'function' ? normT(q) : q);
+      var mine = bs.filter(function (b) { return (typeof normT === 'function' ? normT(b.v['اسم الكتاب']) : b.v['اسم الكتاب']).indexOf(nt) >= 0; }).slice(0, 3);
+      if (mine.length) {
+        var w = document.createElement('div');
+        w.style.cssText = 'font-size:14px;background:#eef4fa;border:1px solid #cfdcea;border-radius:8px;padding:8px;margin:6px 0';
+        w.innerHTML = '<b>موجود عندك في المكتبة (' + mine.length + '):</b> ' + mine.map(function (b) { return E(b.v['اسم الكتاب']) + (b.v['الرقم العام'] ? ' (' + E(b.v['الرقم العام']) + ')' : ''); }).join(' · ') + ' — لو هو نفسه متسجلوش تاني.';
+        box.appendChild(w);
+      }
+    } catch (e) { }
+    // 2) Google Books + Open Library بالعنوان
+    var res = [];
+    try {
+      var g = await xfetch('https://www.googleapis.com/books/v1/volumes?q=intitle:' + encodeURIComponent(q) + '&maxResults=8');
+      if (g && g.ok) {
+        var gj = await g.json();
+        (gj.items || []).forEach(function (it) {
+          var v = it.volumeInfo || {};
+          if (!v.title) return;
+          res.push({ title: v.title, sub: v.subtitle, author: (v.authors || []).join('، '), pub: v.publisher, year: (String(v.publishedDate || '').match(/\d{4}/) || [''])[0], pages: v.pageCount, subjects: (v.categories || []).slice(0, 3).join('؛ '), cover: (v.imageLinks && (v.imageLinks.thumbnail || v.imageLinks.smallThumbnail)) || '' });
+        });
+      }
+    } catch (e) { }
+    try {
+      var o = await xfetch('https://openlibrary.org/search.json?title=' + encodeURIComponent(q) + '&limit=6&fields=title,author_name,first_publish_year,publisher,number_of_pages_median,cover_i');
+      if (o && o.ok) {
+        var oj = await o.json();
+        (oj.docs || []).forEach(function (d) {
+          res.push({ title: d.title, author: (d.author_name || []).slice(0, 2).join('، '), pub: (d.publisher || [])[0], year: d.first_publish_year || '', pages: d.number_of_pages_median, cover: d.cover_i ? 'https://covers.openlibrary.org/b/id/' + d.cover_i + '-M.jpg' : '' });
+        });
+      }
+    } catch (e) { }
+    if (!res.length) {
+      msg('v110t_st', 'مفيش نتائج من المصادر المجانية للعنوان ده (كتب عربية كتير مش مسجلة عندهم). اضغط «اقترح من العنوان» ونكمّل بالتصنيف ورؤوس الموضوعات، أو صوّر الغلاف.', 'bad');
+      return;
+    }
+    msg('v110t_st', 'لقيت ' + res.length + ' نتيجة — دوس «املأ الخانات دي» على اللي يطابق كتابك.', 'ok');
+    res.slice(0, 10).forEach(function (r) {
+      box.appendChild(addResult(r.title, r.author, r.year, r.pub, function () {
+        var n = fillFrom(r);
+        if (r.cover) coverSet(r.cover).then(function (ok) { if (ok) toast2('الغلاف اتحمّل كاقتراح.'); });
+        msg('v110t_st', n ? 'املأت ' + n + ' خانة — الخانات الصفراء اقتراحات، راجعها قبل الحفظ.' : 'الخانات مليانة بالفعل، فمست بدلش حاجة. امسح اللي مش عايزه وجرّب تاني.', n ? 'ok' : '');
+      }, r.cover));
+    });
+  }
+
+  /* ======================= التركيب ======================= */
+  function sectionHtml() {
+    var t = today();
+    return '<section id="v110sec">' +
+      '<h2>خدمات المكتبة اليومية (جديد 1.110)</h2>' +
+      '<div style="font-size:14px;color:#555;margin-bottom:8px">أربع أدوات بسيطة بتتحفظ على الجهاز، وكلها تطبع على A4 بترويسة المدرسة من «بيانات المدرسة» فوق.</div>' +
+
+      '<details class="cmp" open><summary><b>سجل الخدمة المرجعية</b> — سؤال وجواب ومصدر</summary>' +
+      '<div style="display:flex;flex-direction:column;gap:6px;margin-top:8px">' +
+      '<textarea id="v110r_q" rows="2" placeholder="السؤال زي ما الطالب سأله"></textarea>' +
+      '<textarea id="v110r_a" rows="3" placeholder="الجواب المختصر"></textarea>' +
+      '<div class="row2"><div><label>المصدر</label><input id="v110r_s" placeholder="اسم الكتاب أو الموقع أو الشخص"></div>' +
+      '<div><label>اللي سأل (اختياري)</label><input id="v110r_w" placeholder="اسم الطالب أو الصف"></div></div>' +
+      '<div style="display:flex;gap:6px;flex-wrap:wrap">' + btn('سجّل السؤال والجواب', 'v110r_add') + btn('اطبع السجل A4', 'v110r_print') + '</div>' +
+      '<div id="v110r_msg" style="display:none;font-size:14px;padding:8px;border-radius:8px"></div>' +
+      '<div id="v110r_st" style="font-size:14px;color:#334155"></div><div id="v110r_tbl"></div></div></details>' +
+
+      '<details class="cmp"><summary><b>سلة الفسحة</b> — الأصناف والكميات والرصيد</summary>' +
+      '<div style="display:flex;flex-direction:column;gap:6px;margin-top:8px">' +
+      '<div class="row2"><div><label>الصنف</label><input id="v110c_n" list="v110c_list" placeholder="مثال: عصير، بسكويت" autocomplete="off"><datalist id="v110c_list"></datalist></div>' +
+      '<div><label>الكمية</label><input id="v110c_q" type="number" min="1" step="1" placeholder="عدد"></div></div>' +
+      '<div class="row2"><div><label>الحركة</label><select id="v110c_k"><option>وارد</option><option>صادر</option></select></div>' +
+      '<div><label>&nbsp;</label><div style="display:flex;gap:6px">' + btn('سجّل الحركة', 'v110c_add') + btn('تقرير الشهر A4', 'v110c_print') + '</div></div></div>' +
+      '<div id="v110c_msg" style="display:none;font-size:14px;padding:8px;border-radius:8px"></div>' +
+      '<div id="v110r_cant"></div></div></details>' +
+
+      '<details class="cmp"><summary><b>حجز قاعة المكتبة</b> — اليوم والحصة، ومنع التعارض</summary>' +
+      '<div style="display:flex;flex-direction:column;gap:6px;margin-top:8px">' +
+      '<div class="row2"><div><label>اليوم</label><input id="v110m_d" type="date" value="' + t + '"></div>' +
+      '<div><label>الحصة</label><select id="v110m_p">' + [1, 2, 3, 4, 5, 6, 7, 8].map(function (i) { return '<option value="' + i + '">الحصة ' + i + '</option>'; }).join('') + '</select></div></div>' +
+      '<div class="row2"><div><label>الصف</label><input id="v110m_cls" placeholder="مثال: ٤/٢"></div>' +
+      '<div><label>الغرض</label><input id="v110m_why" placeholder="حصة مكتبة، محاضرة، اجتماع"></div></div>' +
+      '<div style="display:flex;gap:6px;flex-wrap:wrap">' + btn('احجز', 'v110m_add') + btn('اطبع الحجوزات A4', 'v110m_print') + '</div>' +
+      '<div id="v110m_msg" style="display:none;font-size:14px;padding:8px;border-radius:8px"></div>' +
+      '<div id="v110r_room"></div></div></details>' +
+
+      '<details class="cmp"><summary><b>مطوية أو إذاعة</b> — من عنوان كتاب واحد</summary>' +
+      '<div style="display:flex;flex-direction:column;gap:6px;margin-top:8px">' +
+      '<div class="row2"><div><label>عنوان الكتاب</label><input id="v110f_t" list="v110f_list" placeholder="اكتب اسم كتاب من المكتبة" autocomplete="off"><datalist id="v110f_list"></datalist></div>' +
+      '<div><label>النوع</label><select id="v110f_k"><option>مطوية</option><option>إذاعة</option></select></div></div>' +
+      '<div><label>سطر زيادة (اختياري)</label><input id="v110f_n" placeholder="جملة تحبها تظهر في المطوية أو الإذاعة"></div>' +
+      '<div style="display:flex;gap:6px">' + btn('اطبع A4', 'v110f_go') + '</div>' +
+      '<div id="v110f_msg" style="display:none;font-size:14px;padding:8px;border-radius:8px"></div></div></details>' +
+      '</section>';
+  }
+
+  function wire() {
+    var on = function (id, fn) { var el = document.getElementById(id); if (el) el.onclick = fn; };
+    on('v110r_add', refAdd); on('v110r_print', refPrint);
+    on('v110c_add', cantAdd); on('v110c_print', cantPrint);
+    on('v110m_add', roomAdd); on('v110m_print', roomPrint);
+    on('v110f_go', flyPrint);
+    refRender(); cantRender(); roomRender();
+    // قايمة عناوين الكتب للمطوية
+    try {
+      var dl = document.getElementById('v110f_list');
+      if (dl) {
+        var bs = (typeof books !== 'undefined' ? books : []) || [];
+        dl.innerHTML = bs.slice(0, 400).map(function (b) { return '<option value="' + E(b.v['اسم الكتاب']) + '">'; }).join('');
+      }
+    } catch (e) { }
+  }
+
+  function mountAdd() {
+    var add = document.getElementById('tab-add');
+    if (!add || document.getElementById('v110tbox')) return !!add;
+    add.insertAdjacentHTML('afterbegin', addBoxHtml());
+    var go = document.getElementById('v110t_go'), sg = document.getElementById('v110t_sug');
+    if (go) go.onclick = function () { titleSearch(); };
+    if (sg) sg.onclick = localSuggest;
+    var q = document.getElementById('v110t_q');
+    if (q) q.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); titleSearch(); } });
+    return true;
+  }
+  function mount() {
+    var rc = document.getElementById('tab-rc');
+    if (rc && !document.getElementById('v110sec')) { rc.insertAdjacentHTML('beforeend', sectionHtml()); wire(); }
+    mountAdd();
+  }
+  function init() {
+    mount();
+    setInterval(function () {
+      if (!document.getElementById('v110sec') || !document.getElementById('v110tbox')) mount();
+    }, 3000);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(init, 700); });
+  else setTimeout(init, 700);
+})();
+
+</script>
+
+<script>
+/* ===== v110c: قراءة مطبوعة بس + الرقم العام في نداء منفصل صغير + كاش التدمك + تصحيح مكان النشر + اقتراح من فهرس المدرسة ===== */
+;(function () {
+  'use strict';
+  if (window.__v110c) return; window.__v110c = 1;
+
+  function T(v) { return String(v == null ? '' : v).trim(); }
+  function L(k, d) { try { var v = LS.get(k); return v == null ? d : v; } catch (e) { return d; } }
+  function S(k, v) { try { LS.set(k, v); } catch (e) { } }
+  function J(k, d) { try { var v = JSON.parse(L(k, '')); return v == null ? d : v; } catch (e) { return d; } }
+  function dxm(m) { try { if (typeof dx === 'function') dx('v110c: ' + m); } catch (e) { } }
+
+  /* ---------- ١) النداء الكبير ياخد المطبوع بس (الرقم العام له نداء الختم المصغّر) ---------- */
+  function printedOnly(p) {
+    var s = String(p || '');
+    if (s.indexOf('أعد JSON فقط بهذه المفاتيح') < 0) return s;   // مش البرومبت الأساسي (مثلاً برومبت الختم) → سيبها زي ما هي
+    try {
+      s = s.replace(/2\)\s*الرقم العام[\s\S]*?(?=3\)\s*الرقم الخاص)/, '');
+      s = s.replace(/3\)\s*الرقم الخاص[\s\S]*?(?=4\)\s*تاريخ الورود)/, '');
+      s = s.replace(/"general"\s*:\s*"[^"]*"\s*,\s*/, '');
+      s = s.replace(/"special"\s*:\s*"[^"]*"\s*,\s*/, '');
+      s = s.replace(/أعد JSON فقط بهذه المفاتيح:/, 'اقرأ كل النص المطبوع فقط (مش الأرقام المكتوبة بخط اليد — دي ليها قراءة تانية). أعد JSON فقط بهذه المفاتيح:');
+    } catch (e) { }
+    return s;
+  }
+  window.v110printedOnly = printedOnly;
+
+  /* ---------- ٢) كاش التدمك ---------- */
+  function cacheGet(isbn) { var o = J('v110isbn', {}); return o[isbn] || null; }
+  function cachePut(isbn, d) {
+    if (!isbn || !d) return;
+    var o = J('v110isbn', {});
+    o[isbn] = { t: Date.now(), v: { title: d.title, subtitle: d.subtitle, author: d.author, publisher: d.publisher, place: d.place, year: d.year, pages: d.pages, subjects: d.subjects, dewey: d.dewey, section: d.section, language: d.language, series: d.series } };
+    var ks = Object.keys(o);
+    if (ks.length > 400) { ks.sort(function (a, b) { return (o[a].t || 0) - (o[b].t || 0); }); ks.slice(0, 80).forEach(function (k) { delete o[k]; }); }
+    S('v110isbn', JSON.stringify(o));
+  }
+  function cacheFill(d) {
+    try {
+      var isbn = T(d && d.isbn).replace(/[^0-9Xx]/g, '');
+      if (isbn.length !== 13 && isbn.length !== 10) return d;
+      var hit = cacheGet(isbn);
+      if (!hit || !hit.v) return d;
+      var n = 0;
+      Object.keys(hit.v).forEach(function (k) {
+        var v = hit.v[k];
+        if (k === 'subjects') {
+          if ((!d.subjects || !d.subjects.length) && v && v.length) { d.subjects = v; n++; }
+        } else if (!T(d[k]) && T(v)) { d[k] = v; n++; }
+      });
+      if (n) { d.fromCache = n; dxm('التدمك كان متقرا قبل كده: ' + n + ' خانة من الكاش'); }
+    } catch (e) { }
+    return d;
+  }
+
+  /* ---------- ٣) تصحيح مكان النشر ---------- */
+  var CITY = [
+    [/^(القاهرة|الجيزة|مصر|الاسكندريه|الإسكندرية|بورسعيد|طنطا|المنصورة|أسيوط|المنيا|الزقازيق)$/i, 'القاهرة'],
+    [/^(بيروت|بىروت)$/i, 'بيروت'],
+    [/^(دمشق|حلب)$/i, 'دمشق'],
+    [/^(عمان|الاردن|الأردن)$/i, 'عمّان'],
+    [/^(الرياض|جدة|الدمام|السعودية)$/i, 'الرياض'],
+    [/^(الكويت|الدوحة|دبي|ابوظبي|أبوظبي|الشارقة)$/i, 'دبي'],
+    [/^(تونس|الجزائر|الرباط|الدار البيضاء|طرابلس|الخرطوم|بغداد|صنعاء)$/i, '—']
+  ];
+  var PUBPLACE = [
+    [/دار المعارف|الهيئة المصرية العامة للكتاب|دار الشروق|مكتبة الأسرة|دار المستقبل|دار الفكر العربي|الدار المصرية اللبنانية|دار نهضة مصر|المجلس الأعلى للثقافة|دار الكتب والوثائق/i, 'القاهرة'],
+    [/دار العلم للملايين|دار الجيل|دار صادر|مؤسسة الرسالة|دار الكتاب العربي|دار الفكر المعاصر|دار القلم/i, 'بيروت'],
+    [/دار سعاد الصباح/i, 'الكويت'],
+    [/دار الشؤون الثقافية/i, 'بغداد']
+  ];
+  function fixPlace(d) {
+    try {
+      var pl = T(d && d.place), pub = T(d && d.publisher);
+      if (pl) {
+        for (var i = 0; i < CITY.length; i++) if (CITY[i][0].test(pl)) { if (CITY[i][1] !== '—') d.place = CITY[i][1]; break; }
+      }
+      if (!T(d.place) && pub) {
+        for (var j = 0; j < PUBPLACE.length; j++) if (PUBPLACE[j][0].test(pub)) { d.place = PUBPLACE[j][1]; d.placeFromPub = 1; break; }
+      }
+    } catch (e) { }
+    return d;
+  }
+
+  /* ---------- ٤) اقتراح من فهرس المدرسة (بدون نت ولا موديل) ---------- */
+  function toks(x) {
+    var s = T(x);
+    return s.split(/\s+/).map(function (w) {
+      try { if (typeof normT === 'function') w = normT(w); } catch (e) { }
+      return String(w).replace(/[^\u0621-\u064Aa-z0-9]/gi, '');
+    }).filter(function (w) { return w.length > 2; });
+  }
+  function similar(title, author) {
+    try {
+      var bs = (typeof books !== 'undefined' ? books : []) || [];
+      if (!bs.length || !T(title)) return null;
+      var tt = toks(title), at = toks(author), best = null, bestScore = 0;
+      for (var i = 0; i < bs.length; i++) {
+        var v = bs[i].v || {}, sc = 0;
+        var btitle = T(v['اسم الكتاب']), bt = toks(btitle);
+        for (var a = 0; a < tt.length; a++) { for (var z = 0; z < bt.length; z++) { if (bt[z] === tt[a]) { sc += 2; break; } if (bt[z].indexOf(tt[a]) >= 0 || tt[a].indexOf(bt[z]) >= 0) { sc += 1; break; } } }
+        if (at.length) { var ba = toks(v['المؤلف']); for (var b = 0; b < at.length; b++) if (ba.indexOf(at[b]) >= 0) sc += 3; }
+        if (sc > bestScore) { bestScore = sc; best = v; }
+      }
+      if (!best || bestScore < 4) return null;
+      return best;
+    } catch (e) { return null; }
+  }
+  function suggestFromShelf(d) {
+    try {
+      if (!d || !T(d.title)) return 0;
+      var b = similar(d.title, d.author);
+      if (!b) return 0;
+      var n = 0, map = { 'التصنيف': 'التصنيف', 'الرف': 'الرف', 'الدولاب': 'الدولاب', 'الرقم الخاص': 'الرقم الخاص' };
+      Object.keys(map).forEach(function (k) {
+        var src = T(b[map[k]]);
+        var el = document.getElementById('f_' + k);
+        if (!el || T(el.value) || !src) return;
+        if (k === 'الرقم الخاص' && T(d.special || d.dewey)) return;
+        try { setField(k, src, true); n++; } catch (e) { }
+      });
+      if (n) { d.shelfHint = 'من كتاب شبهه في مكتبتك: «' + T(b['اسم الكتاب']) + '»'; dxm('اقتراح من الرف: ' + n); }
+      return n;
+    } catch (e) { return 0; }
+  }
+  window.v110similar = similar;
+  window.v110fixPlace = fixPlace; window.v110cachePut = cachePut; window.v110cacheFill = cacheFill;
+
+  /* ---------- تركيب على مسار القراءة ---------- */
+  ['freeRead', 'geminiRead'].forEach(function (fn) {
+    try {
+      var orig = window[fn];
+      if (typeof orig !== 'function') return;
+      window[fn] = async function (t, prompt) {
+        var p2 = printedOnly(prompt);
+        var d = await orig(t, p2);
+        try {
+          d = cacheFill(d);
+          d = fixPlace(d);
+          if (T(d && d.isbn)) cachePut(T(d.isbn).replace(/[^0-9Xx]/g, ''), d);
+        } catch (e) { }
+        return d;
+      };
+    } catch (e) { dxm('wrap ' + fn + ': ' + e); }
+  });
+
+  /* ---------- اقتراح الرف/التصنيف جوّه applyDraft ---------- */
+  try {
+    var oa = window.applyDraft;
+    if (typeof oa === 'function') {
+      window.applyDraft = function (t) {
+        var n = oa(t) || 0;
+        try { suggestFromShelf(t); } catch (e) { }
+        return n;
+      };
+    }
+  } catch (e) { dxm('applyDraft wrap2: ' + e); }
+
+  /* ---------- رسالة أوضح لو القراءة عدّت السقف الزمني ---------- */
+  try {
+    var orp = window.readPhoto;
+    if (typeof orp === 'function') {
+      window.readPhoto = async function (t) {
+        var t0 = Date.now();
+        try {
+          var d = await orp.apply(this, arguments);
+          try { dxm('القراءة خلصت في ' + Math.round((Date.now() - t0) / 1000) + 'ث'); } catch (e) { }
+          return d;
+        } catch (e) {
+          var secs = Math.round((Date.now() - t0) / 1000);
+          try {
+            if (e && (e.timeout || e.status === -1 || e.status === 0)) {
+              e.gmsg = 'القراءة عدّت ' + secs + ' ثانية من غير رد كامل، فالمحاولة اتلغت بدل ما الشاشة تفضل مستنية. '
+                + 'الأسباب الغالبة: نت ضعيف، أو صورة كبيرة. جرّب «إعادة القراءة» (الصورة بتتصغّر تلقائي)، أو صوّر الغلاف لوحده.';
+            }
+          } catch (x) { }
+          throw e;
+        }
+      };
+    }
+  } catch (e) { dxm('readPhoto wrap: ' + e); }
+
+  dxm('v110c جاهز');
+})();
+
+</script>
