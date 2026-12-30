@@ -2,7 +2,21 @@
 # الملفات المستثناة تفضل محفوظة في الريبو للأرشيف، لكنها مش بتتنشر على الموقع، فلينكاتها بترجع 404.
 
 exclude:
+  # إصدارات 1.110 و1.111 (نسخ كاملة من غير ترخيص)
   - 3-fehras-1.110.apk
   - 3-fehras-1.111.apk
   - 2-fehras-1.110-lib2.apk
   - 2-fehras-1.111-lib2.apk
+  # نسخ APK أقدم (1.38 - 1.41 وجرد الكتب)
+  - 1-fehras-1.38-lib1.apk
+  - 1-fehras-1.39-lib1.apk
+  - 1-fehras-1.40-lib1.apk
+  - 1-fehras-1.41-lib1.apk
+  - 2-fehras-1.38-lib2.apk
+  - 2-fehras-1.39-lib2.apk
+  - 2-fehras-1.40-lib2.apk
+  - 2-fehras-1.41-lib2.apk
+  - 3-fehras-1.38-lib1.apk
+  - 4-fehras-1.38-lib2.apk
+  - 23-jard-alkutub-lib1.apk
+  - 24-jard-alkutub-lib2.apk
